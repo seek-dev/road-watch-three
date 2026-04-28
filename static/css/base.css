@@ -1,0 +1,155 @@
+.main-header {
+    height: 80px;
+    background-color: #ffffff;
+    display: flex !important;   /* FORCES side-by-side */
+    flex-direction: row;        /* Forces horizontal alignment */
+    align-items: center;        /* Centers them vertically */
+    padding: 0 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+}
+
+#cctv-logo {
+    height: 90px;               /* Fixed height is safer */
+    width: auto;
+    margin-right: 15px;         /* Creates the gap between logo and text */
+    flex-shrink: 0;             /* Prevents logo from squishing */
+}
+
+.site-title {
+    color: #000000;
+    font-size: 40px;
+    margin: 0;                  /* Removes the default margin that causes misalignment */
+    line-height: 1;  
+    font-family: 'Playfair Display', serif;
+
+}
+
+
+
+body {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                              url("../assets/background.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: white;
+        }
+.form-container {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 50px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.3);
+}
+
+
+@media (max-width: 991px) {
+    /* Position the menu box on the right */
+    .navbar-collapse {
+        position: absolute;
+        top: 100%; /* Sits exactly below the header */
+        right: 20px;
+        width: 100px; /* Slimmer width for the right side */
+        background-color: white;
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        z-index: 1000;
+        border: 1px solid #f0f0f0;
+    }
+
+    /* Make items stack and align text to the right */
+    .navbar-nav {
+        align-items: flex-end !important;
+    }
+
+    .nav-item {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    .nav-link {
+        padding: 3px 0 !important;
+    }
+
+    /* Adjust buttons for the small box */
+    .nav-item .btn {
+        width: 100%;
+        margin-left: 0 !important;
+        margin-top: 5px;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-header {
+        height: 60px;
+        padding: 0 15px;
+    }
+    #cctv-logo {
+        height: 50px;               /* Fixed height is safer */
+        width: auto;
+        margin-left: -30px;       /* Creates the gap between logo and text */
+        flex-shrink: 0;             /* Prevents logo from squishing */
+    }
+
+    .site-title {
+        color: #000000;
+        font-size: 25px;
+        margin-left: -200px;       /* Creates the gap between logo and text */
+        line-height: 1;  
+        font-family: 'Playfair Display', serif;
+
+    }
+
+    /* Navigation Link Styling */
+.navbar-nav .nav-link {
+    color: #555 !important;
+    transition: none;
+    font-size: 0.95rem;
+}
+
+.navbar-nav .nav-link:hover {
+    color: #924293 !important; /* Turns purple on hover */
+}
+
+/* Auth Button Hover effects */
+.btn-outline-primary:hover {
+    background-color: #924293 !important;
+    color: white !important;
+}
+
+/* Ensure the logo and text stay aligned */
+.navbar-brand {
+    padding: 0;
+
+}
+
+/* Smooth transition for the mobile menu */
+.navbar-collapse {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#navbar-toggler{
+    margin-right: -30px;
+    background-color: transparent;
+    border: none;
+
+}
+/* This kills the sliding movement between clicks */
+.collapsing {
+    transition: none !important;
+    height: auto !important;
+    display: none !important; /* Prevents seeing the "sliding" frame */
+}
+
+/* Ensure it just snaps into view when toggled */
+.collapse.show {
+    display: block !important;
+    transition: none !important;
+}
+}

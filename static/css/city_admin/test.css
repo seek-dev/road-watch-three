@@ -1,0 +1,662 @@
+:root {
+            /* Increased width to accommodate 100px logo + padding */
+            --sidebar-width: 120px; 
+            --header-height: 70px;
+            --purple-main: #1d1d2f;
+            --purple-light: #606060;
+            --bg-blue: #f7fafd;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            height: 100%; width: 100%;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-blue);
+            overflow: hidden;
+        }
+
+        /* Main Shell Layout */
+        .app-shell {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* SIDEBAR: Full Pillar */
+        .floating-sidebar {
+            width: var(--sidebar-width);
+            height: 100%;
+            background: linear-gradient(180deg, var(--purple-main) 90%, var(--purple-light) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            flex-shrink: 0;
+            z-index: 1500;
+            box-shadow: 2px 0 20px rgba(124,58,237,0.15);
+        }
+
+        .sidebar-middle-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Logo Container specifically for 100px */
+        .logo-container {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-item {
+            font-size: 24px;
+            color: #fff;
+            cursor: pointer;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.2s ease;
+            border-radius: 12px;
+        }
+        #profile-sidebar {
+            width: 65px;
+            height: 65px;
+            color: #f0fdfa;
+            flex-shrink: 0; 
+            margin-bottom: 40px;
+        }
+        #profile-sidebar i {
+            font-size: 45px; /* Makes the icon grow with the bigger box */
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255,255,255,0.15);
+            transform: scale(1.05);
+        }
+
+        /* Tooltip Logic */
+        .sidebar-item::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 80px;
+            background: var(--purple-main);
+            color: #fff;
+            padding: 6px 14px;
+            font-size: 13px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 9999;
+        }
+
+        .sidebar-item:hover::after {
+            opacity: 1;
+            visibility: visible;
+            left: 85px;
+        }
+
+        .main-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* HEADER: Fixed to Right */
+        #header {
+            height: var(--header-height);
+            background: linear-gradient(90deg, #9a9e9e 80%, #f0fdfa 100%, #b9b9b9 100%);
+            display: flex;
+            justify-content: flex-end; /* Pushes content to the right */
+            align-items: center;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 1100;
+        }
+
+        #user-info-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+        }
+
+        #text-container {
+            text-align: right;
+        }
+
+        #brgy-admin-logo { 
+            width: 85px; 
+            height: 85px; 
+            border-radius: 50%; 
+            object-fit: cover;
+        }
+
+        #user-name { margin: 0; font-size: 1.1rem; color: #1e1b4b; font-weight: 700; }
+        #brgy-position { margin: 0; font-size: 0.85rem; color: #4f46e5; font-weight: 600; }
+
+        /* MAP AREA */
+        .map-wrapper {
+            flex-grow: 1;
+            position: relative;
+            background: #eee;
+        }
+
+        #map { width: 100%; height: 100%; }
+
+        .dashboard-panel {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    width: 360px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    z-index: 1000;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    height: 90vh;
+    max-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    }
+
+.dashboard-panel h3 { 
+    margin: 0 0 15px 0; 
+    font-size: 1rem; 
+    color: #1e1b4b; 
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+}
+
+.tab-content {
+    flex: 1; 
+    overflow-y: auto; 
+    padding-right: 5px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.tab-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tab-content::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 10px;
+}
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); 
+            display: flex; 
+            justify-content: center;
+            align-items: center; z-index: 5000;
+        }
+        .second-header {
+            position: absolute;
+            top: 0;
+            /* This aligns it exactly where the dashboard panel ends */
+            left: 370px; 
+            /* This ensures it fills the rest of the top area */
+            width: calc(100% - 370px); 
+            height: 100px;
+            
+            /* Styling to make it look like a header */
+            background: rgba(81, 79, 79, 0.43);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            
+            /* Ensure it stays above the mapmap but below modals */
+            z-index: 1050; 
+        }
+
+.profile-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%; /* Makes it circular */
+    object-fit: cover;  /* Prevents stretching */
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.profile-avatar:hover {
+    transform: scale(1.1);
+}
+#brgy-name{
+    margin: 0; 
+    font-size: 30px; 
+    color: #000000;
+    font-family: 'Times New Roman', serif;
+}
+.filter-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); 
+    grid-template-rows: repeat(2, auto); 
+    gap: 8px 12px;
+    
+    /* Pushes the container to the rightmost side */
+    margin-left: auto; 
+    /* Maintains your dynamic 50px margin from the edge */
+    margin-right: 50px; 
+}
+
+
+.filter-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgb(0, 0, 0);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+    white-space: nowrap;
+}
+
+.filter-btn i {
+    font-size: 1rem;
+    opacity: 0.8;
+}
+
+.filter-btn:hover {
+    background: rgba(131, 55, 174, 0.25);
+    transform: translateY(-2px);
+    border-color: var(--purple-light);
+}
+
+.filter-btn.active {
+    background: var(--purple-main);
+    color: white;
+    border-color: var(--purple-main);
+    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+}
+.dashboard-panel {
+    background: #f8faff; /* Light blueish tint from your screenshot */
+    padding: 20px;
+    width: 330px;
+}
+
+.panel-header h3 {
+    font-size: 0.9rem;
+    color: #1e1b4b;
+    letter-spacing: 0.5px;
+}
+
+/* Toggle Pill Style */
+.status-toggle {
+    display: flex;
+    background: #f1f5f9;
+    padding: 5px;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+.status-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    color: #64748b;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.status-btn.active {
+    background: white;
+    color: #1e1b4b;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+/* Card Style */
+.hazard-card {
+    background: white;
+    border-radius: 18px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.03);
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.card-img {
+    width: 60px; height: 60px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.card-type {
+    display: block;
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: #1e1b4b;
+}
+
+.badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: inline-block;
+    margin: 4px 0;
+}
+
+.badge.ongoing { background: #ffedd5; color: #9a3412; }
+.badge.assigned { background: #ffedd5; color: #129a88; }
+.badge.resolved { background: #dcfce7; color: #166534; }
+.badge.pending { background: #f1f5f9; color: #475569; }
+
+.card-loc { margin: 0; font-size: 0.8rem; color: #64748b; }
+
+.arrow { margin-left: auto; color: #1e1b4b; font-size: 0.8rem; }
+
+.tab-content{
+    overflow: scroll;
+}
+
+
+/* Optional: Clean up default margins to keep them perfectly level */
+#report-details, .report-header-row p {
+    margin: 0;
+}
+#report-details{
+    font-size: 30px;
+    font-family: 'Times New Roman', Times, serif;
+    
+    
+}
+.id{
+    font-size: 20px;
+    font-family: 'Times New Roman', Times, serif;
+
+}
+#report-id{
+    font-weight:bolder;
+}
+
+#close-detail-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 50px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 5px;
+    transition: transform 0.2s ease;
+}
+
+#close-detail-btn:hover {
+    transform: scale(1.2);
+    color: #ffcfcf; /* Slight red tint on hover */
+}
+
+.report-header-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 10px; 
+    padding: 40px;
+
+}
+#report-detail-container {
+    display: none;
+    position: fixed;
+    background: rgba(81, 79, 79, 0.43);
+
+    height: 75%;
+    width: 500px;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9999;
+    border-radius: 20px;
+    color: rgb(255, 255, 255); 
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    overflow-y: auto; /* Adds scroll if content overflows height */
+}
+#report-detail-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+#report-detail-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1); 
+    border-radius: 20px;
+    margin: 10px;
+}
+
+#report-detail-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    border: 2px solid rgba(81, 79, 79, 0.43);
+}
+
+#report-detail-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+#report-detail-container {
+    display: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) rgba(0, 0, 0, 0.1);
+}
+
+/* Styling the Photo Section */
+#photo-container {
+    width: calc(100% - 80px); /* Account for the 40px padding */
+    height: 250px;
+    background: none;
+    margin: 0 auto 20px auto;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.1);
+}
+
+#photo-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Thumbnail Selector Styling */
+#photo-selector-container {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.thumb {
+    width: 80px;
+    height: 60px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: 0.2s;
+    overflow: hidden;
+}
+
+.thumb.active {
+    border-color: #fff;
+}
+
+/* Report Info Section */
+#report-title{
+    font-size: 24px;
+    font-weight: 700;
+    color: #000000;
+    justify-self: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Modern font for readable details */
+
+}
+#report-info {
+    padding: 0 40px 40px 40px; /* Aligns with your header padding */
+    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif; /* Modern font for readable details */
+}
+
+#report-info p {
+    font-size: 18px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 8px;
+}
+
+#report-info strong {
+    color: #000000; /* Gold color for labels to make them pop */
+    font-size: 16px;
+    text-transform: uppercase;
+    margin-right: 10px;
+}
+
+#report-description {
+    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.5;
+    background: rgba(0,0,0,0.15);
+    padding: 15px;
+    border-radius: 10px;
+    border-left: 5px solid #ffd700;
+}
+#vouches-container {
+    padding: 0 40px 40px 40px;
+    display: flex;
+    flex-direction: column;
+}
+
+#vouches-container h3 {
+    margin: 0;
+    font-size: 28px;
+    font-family: 'Times New Roman', Times, serif;
+    color: rgb(0, 0, 0);
+    padding-bottom: 40px;
+}
+
+#vouch-count {
+    margin: 5px 0 20px 0;
+    font-size: 25px;
+    font-family: 'Times New Roman', Times, serif;
+    color: #000000;
+    font-weight: bold;
+}
+
+#vouch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vouch-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 12px;
+    padding-bottom: 25px; /* 1. Added padding so the time doesn't overlap text */
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    height: auto;
+    position: relative;   /* 2. CRITICAL: This anchors the timestamp to this box */
+}
+
+.vouch-info {
+    display: flex;
+    flex-direction: column;
+    width: 100%; /* Ensures the info container fills the space */
+}
+
+.vouch-time {
+    position: absolute;
+    bottom: 8px;    
+    right: 12px;     
+    font-size: 15px; /* Pro-tip: smaller timestamps look cleaner in corners */
+    color: rgb(255, 255, 255);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.vouch-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: #1d1d2f;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 16px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.vouch-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.vouch-comment{
+    color: rgb(255, 255, 255);
+    font-size: 20px;
+    padding-left: 10px;
+}
+#admin-actions {
+    position: fixed;
+    right: 530px; /* 500px width + 20px right + 10px gap */
+    bottom: 20px;
+    z-index: 9999;
+    display: none; /* Default hidden */
+    flex-direction: column;
+    gap: 10px;
+    display: none;
+}
+#admin-actions button {
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    background: #1d1d2f;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    white-space: nowrap; /* Keeps text on one line */
+    transition: transform 0.2s;
+}
+
+#admin-actions button:hover {
+    transform: translateX(-5px); /* Nice little slide effect on hover */
+    background: #2a2a45;
+}
+
+
+.show-report #report-detail-container,
+.show-report #admin-actions {
+    display: block !important;
+}

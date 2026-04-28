@@ -1,0 +1,486 @@
+{% extends "bases/brgy_base.html" %}
+
+{% block title %}Team Management | RoadWatch Admin{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/city_admin/test.css') }}"/>
+<style>
+ /* Floating Map Toggle */
+.map-style-toggle {
+    position: absolute; /* Relative to map-wrapper */
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999; /* Below sidebars but above map */
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 4px;
+    border-radius: 50px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.toggle-track {
+    display: flex;
+    position: relative;
+    width: 200px;
+    height: 36px;
+    align-items: center;
+    cursor: pointer;
+}
+
+.toggle-label {
+    flex: 1;
+    text-align: center;
+    z-index: 2;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #444;
+    transition: color 0.3s;
+    user-select: none;
+}
+
+.toggle-label.active {
+    color: #fff;
+}
+
+.toggle-knob {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: #1a1a1a; /* Dark professional theme */
+    border-radius: 50px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+}
+
+/* Sliding Logic */
+.sat-active .toggle-knob {
+    left: 50%;
+}
+
+/* The Modal Background */
+.reject-modal-overlay {
+    display: none; /* Hidden by default */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.7); /* Slate-900 with transparency */
+    backdrop-filter: blur(4px);
+    z-index: 9999; /* Ensure it stays on top of everything */
+    justify-content: center;
+    align-items: center;
+}
+
+/* The Modal Box */
+.reject-modal-content {
+    background: white;
+    width: 90%;
+    max-width: 400px;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    animation: modalFadeIn 0.2s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.reject-select {
+    width: 100%;
+    padding: 12px;
+    margin: 15px 0 25px 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 15px;
+    outline: none;
+}
+
+.reject-select:focus {
+    border-color: #e11d48;
+    ring: 2px #fda4af;
+}
+
+.btn-group {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+        <div class="main-container">
+            <main class="map-wrapper">
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3>ACTIVE HAZARDS</h3>
+                    </div>
+
+                    <div class="status-toggle">
+                        <button class="status-btn active" data-filter="Ongoing" onclick="switchTab(this, 'ongoing-list')" onclick >Ongoing</button>
+                        <button class="status-btn" data-filter="Resolved" onclick="switchTab(this, 'resolved-list')">Resolved</button>
+                        <button class="status-btn" data-filter="Pending" onclick="switchTab(this, 'pending-list')">Pending</button>
+                    </div>
+
+                    <div id="ongoing-list" class="tab-content">
+                    </div>
+
+                    <div id="resolved-list" class="tab-content" style="display: none;">
+                    </div>
+
+                    <div id="pending-list" class="tab-content" style="display: none;">
+                    </div>
+                </div>
+                <div class="second-header">
+                    <div id="brgy-info" style="display: flex; align-items: center; gap: 15px; flex-shrink: 0;">
+                        <img id="brgy-admin-logo" src="https://via.placeholder.com/50">
+                        <h1 id="brgy-name">{{ session['brgy'] }}</h1>
+                    </div>
+
+                    <div class="filter-group">
+                        <button class="filter-btn" data-filter="All"><i class="fa-solid fa-road"></i> All</button>
+                        <button class="filter-btn" data-filter="Pavement"><i class="fa-solid fa-road"></i> Pavement</button>
+                        <button class="filter-btn" data-filter="Weather"><i class="fa-solid fa-cloud-sun"></i> Weather</button>
+                        <button class="filter-btn" data-filter="Drainage"><i class="fa-solid fa-faucet-drip"></i> Drainage</button>
+                        <button class="filter-btn" data-filter="Traffic"><i class="fa-solid fa-car"></i> Traffic</button>
+                        <button class="filter-btn" data-filter="Obstruction"><i class="fa-solid fa-shuttle-space"></i> Obstruction</button>
+                    </div>
+                </div>
+
+                <div id="report-detail-container">
+                    <button id="close-detail-btn">&times;</button>
+                    
+                    <div class="report-header-row">
+                        <h2 id="report-details">Report Details</h2>
+                        <p class="id">ID: <span id="report-id">12345678</span></p>
+                    </div>
+
+                    <div id="photo-container">
+                        <img id="main-report-photo" 
+                            src="{{ url_for('static', filename='uploads/3a72bdb4-874d-4e81-aaa1-6dfaded00374_center.jpg') }}" 
+                            alt="Hazard">                    
+                    </div>
+
+                    <div id="photo-selector-container">
+                        <div class="thumb active" onclick="changePhoto(0)">PIC 1</div>
+                        <div class="thumb" onclick="changePhoto(1)">PIC 2</div>
+                        <div class="thumb" onclick="changePhoto(2)">PIC 3</div>
+                    </div>
+
+                    <div id="report-info">
+                        <h3 id="report-title">POTHOLE ON MAIN STREET</h3>
+                        <p><strong>Type:</strong> <span id="report-type">Pavement</span></p>
+                        <p><strong>Reported By:</strong> <span id="report-author">IAN DERRICK CEA</span></p>
+                        <p><strong>Status:</strong> <span id="report-status">Ongoing</span></p>
+                        <p><strong>Date:</strong> <span id="report-date">2023-10-01</span></p>
+                        <p><strong>Location:</strong> <span id="report-location">123 Main St, Barangay Sample Name</span></p>
+                        <p><strong>Description:</strong></p>
+                        <p id="report-description">Pothole detected near the intersection. Requires immediate filling before rainy season.</p>
+                    </div>
+                    <div id="vouches-container">
+                        <h3>Vouches <span id="vouch-count">0</span></h3>
+                        
+                        <div id="vouch-list">
+                            
+                        </div>
+                    </div>
+                </div>
+                <div id="admin-actions">
+                    {% if can_assign_task%}
+                        <button id="resolve-btn">Assign Officer</button>
+                    {% endif %}
+                
+                    {% if can_manage_report %}
+                        <button id="reject-btn" type="button">Reject Report</button>
+                    {% endif %}
+                </div>
+                <div class="map-style-toggle" id="style-toggle-container">
+                    <div class="toggle-track">
+                        <div id="toggle-knob" class="toggle-knob"></div>
+                        <span class="toggle-label left active" onclick="switchMap('standard')">Standard</span>
+                        <span class="toggle-label right" onclick="switchMap('satellite')">Satellite</span>
+                    </div>
+                </div>
+                
+                <div id="map"></div>
+                
+            </main>
+            <div id="assignModal" class="modal" style="display:none; position:fixed; z-index:2000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5);">
+                <div style="background:white; width:600px; margin:8% auto; padding:25px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f1f5f9; padding-bottom:15px; margin-bottom:20px;">
+                        <h3 style="margin:0; font-size:18px; color:#1e293b; font-weight:800;">Available Field Officers</h3>
+                        <span onclick="closeAssignModal()" style="cursor:pointer; font-size:24px; color:#94a3b8;">&times;</span>
+                    </div>
+                    
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+                            <thead>
+                                <tr style="background:#f8fafc; text-align:left;">
+                                    <th style="padding:12px; border-bottom:2px solid #3bc1d1; color:#64748b;">Officer ID</th>
+                                    <th style="padding:12px; border-bottom:2px solid #3bc1d1; color:#64748b;">Full Name</th>
+                                    <th style="padding:12px; border-bottom:2px solid #3bc1d1; color:#64748b; text-align:center;">Current Tasks</th>
+                                    <th style="padding:12px; border-bottom:2px solid #3bc1d1; color:#64748b; text-align:center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="officer-list-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="rejectModal" class="reject-modal-overlay">
+    <div class="reject-modal-content">
+        <h3 style="margin: 0 0 10px 0; color: #1e293b;">Reject Report</h3>
+        <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Please select a reason for rejecting this report.</p>
+        
+        <select id="reject-reason-select" class="reject-select">
+            <option value="Duplicate Report">Duplicate Report</option>
+            <option value="Spam / Fake Report">Spam / Fake Report</option>
+            <option value="Already Resolved">Already Resolved</option>
+            <option value="Incomplete Information">Incomplete Information</option>
+        </select>
+
+        <div class="btn-group">
+            <button onclick="closeRejectModal()" style="padding: 10px 20px; background: #f1f5f9; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; color: #475569;">Cancel</button>
+            <button onclick="submitRejection()" style="padding: 10px 20px; background: #e11d48; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Reject Report</button>
+        </div>
+    </div>
+</div>
+        </div>
+
+{% endblock %}
+
+{% block extra_js %}
+ <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js"></script>
+    <script>
+       var map = L.map('map', { zoomControl: false }).setView([14.5591, 121.0258], 13);
+
+// 1. Define Standard Vector Layer
+var standardLayer = L.maplibreGL({ 
+    style: 'https://tiles.openfreemap.org/styles/liberty' 
+}).addTo(map);
+
+// 2. Define Satellite Hybrid Layer (Imagery + Labels)
+var satelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri'
+});
+var labelTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+    pane: 'markerPane' // Ensures labels stay above satellite but below markers
+});
+var satelliteHybrid = L.layerGroup([satelliteTiles, labelTiles]);
+
+// 3. Switcher Function
+window.switchMap = function(style) {
+    const container = document.getElementById('style-toggle-container');
+    const labels = container.querySelectorAll('.toggle-label');
+
+    if (style === 'satellite') {
+        if (!map.hasLayer(satelliteHybrid)) {
+            map.removeLayer(standardLayer);
+            satelliteHybrid.addTo(map);
+            container.classList.add('sat-active');
+            labels[0].classList.remove('active');
+            labels[1].classList.add('active');
+        }
+    } else {
+        if (!map.hasLayer(standardLayer)) {
+            map.removeLayer(satelliteHybrid);
+            standardLayer.addTo(map);
+            container.classList.remove('sat-active');
+            labels[1].classList.remove('active');
+            labels[0].classList.add('active');
+        }
+    }
+};
+
+        fetch('/api/get-brgy-logo')
+        .then(response => response.json())
+        .then(data => {
+            const logoImg = document.getElementById('brgy-admin-logo');
+            if (logoImg && data.logo_url) {
+                logoImg.src = data.logo_url;
+            }
+        })
+        
+        .catch(err => console.error('Error loading logo:', err));
+        fetch('/api/get-brgy-name')
+    .then(response => response.json())
+    .then(data => {
+        const nameElem = document.getElementById('brgy-name');
+        // Change data.barangay_name to data.brgy_name
+        if (nameElem && data.brgy_name) { 
+            nameElem.textContent = data.brgy_name;
+        }
+    })
+    .catch(err => console.error("Error fetching brgy:", err));
+function switchTab(button, tabId) {
+    // 1. Remove 'active' class from all buttons
+    document.querySelectorAll('.status-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    button.classList.add('active');
+
+    // 3. Hide all list containers
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.style.display = 'none';
+    });
+
+    document.getElementById(tabId).style.display = 'block';
+    const type = button.getAttribute('data-filter'); 
+    filterMapMarkers(type);
+}
+async function openAssignModal() {
+    const modal = document.getElementById('assignModal');
+    const tbody = document.getElementById('officer-list-body');
+    
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px; color:#64748b;">Searching for active officers...</td></tr>';
+    modal.style.display = 'block';
+
+    try {
+        const response = await fetch('/api/get-active-officers');
+        const officers = await response.json();
+
+        if (officers.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px; color:#e11d48;">No active officers available at this time.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = officers.map(off => `
+            <tr style="border-bottom:1px solid #f1f5f9; transition: background 0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                <td style="padding:12px; color:#475569;">${off.user_id}</td>
+                <td style="padding:12px; font-weight:600; color:#1e293b;">${off.name}</td>
+                <td style="padding:12px; text-align:center;">
+                    <span style="background:#f1f5f9; color:#0f172a; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700;">
+                        ${off.current_tasks}
+                    </span>
+                </td>
+                <td style="padding:12px; text-align:center;">
+                    <button onclick="confirmAssignment('${off.user_id}', '${off.name}')" 
+                            style="background:#3bc1d1; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:700; transition: 0.2s;">
+                        Assign
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+
+    } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#e11d48; text-align:center; padding:30px;">Failed to retrieve officer data.</td></tr>';
+    }
+}
+
+function closeAssignModal() {
+    document.getElementById('assignModal').style.display = 'none';
+}
+
+async function confirmAssignment(officerId, officerName, force = false) {
+    currentReportId = current_report_id;
+    const officer_to_assign = encodeURIComponent(officerId.trim());
+    
+
+    try {
+        const safeReportId = encodeURIComponent(currentReportId);
+        const safeOfficerId = encodeURIComponent(officerId);
+        
+        const response = await fetch(`/api/set-officer-task/${safeReportId}/${safeOfficerId}?force=${force}`, {
+            method: 'POST'
+        });
+        
+        const result = await response.json();
+
+        if (!result.success && result.already_assigned) {
+            if (confirm(`${result.message}. Do you want to reassign this task to ${officerName}?`)) {
+                confirmAssignment(officerId, officerName, true); 
+            }
+            return;
+        }
+
+        if (result.success) {
+            alert(result.message);
+            closeAssignModal();
+            if (typeof loadAnalytics === "function") loadAnalytics();
+        } else {
+            alert("Error: " + result.message);
+        }
+    } catch (error) {
+        console.error("Reassignment error:", error);
+    }
+}
+document.getElementById('resolve-btn').addEventListener('click', openAssignModal);
+
+window.onclick = function(event) {
+    const modal = document.getElementById('assignModal');
+    if (event.target == modal) closeAssignModal();
+}
+function openRejectModal() {
+    
+    document.getElementById('rejectModal').style.display = 'flex';
+    const modal = document.getElementById('rejectModal');
+    modal.style.setProperty('display', 'flex', 'important');
+}
+
+function closeRejectModal() {
+    document.getElementById('rejectModal').style.display = 'none';
+}
+
+// 3. Submit to Backend
+async function submitRejection() {
+    currentReportId = current_report_id;
+    const safeReportId = encodeURIComponent(currentReportId);
+
+    const selectedReason = document.getElementById('reject-reason-select').value;
+    
+    
+    try {
+        const response = await fetch(`/api/reject-report/${safeReportId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason: selectedReason })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            closeRejectModal();
+            alert("Report Rejected Successfully");
+            
+            // Refresh your dashboard list
+            if (typeof loadAnalytics === "function") {
+                loadAnalytics();
+            } else {
+                location.reload();
+            }
+        } else {
+            alert("Error: " + result.message);
+        }
+    } catch (error) {
+        console.error("Rejection Error:", error);
+        alert("Failed to reject report. Check console.");
+    }
+}
+
+document.getElementById('reject-btn').onclick = openRejectModal;
+
+
+    </script>
+        <script src="{{ url_for('static', filename='js/brgy-admin-map.js') }}"></script>
+
+{% endblock %}

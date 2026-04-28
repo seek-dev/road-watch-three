@@ -1,0 +1,392 @@
+{% extends "bases/brgy_base.html" %}
+
+{% block title %}Analytics Dashboard | RoadWatch{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analytics-container {
+        padding: 20px;
+        background-color: #f0f4f7;
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+
+    .filter-section {
+        background: white;
+        padding: 15px 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        border: 1px solid rgba(59, 193, 209, 0.1);
+    }
+
+    .filter-info-text {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .filter-info-text b {
+        color: #080808;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .filter-controls-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .filter-item select, .filter-item input {
+        padding: 10px 15px;
+        border: 2px solid #edf2f7;
+        border-radius: 8px;
+        outline: none;
+        background-color: #f8fafc;
+        color: #2d3748;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+    }
+
+    .filter-item select:hover, .filter-item input:hover {
+        border-color: #3bc1d1;
+        background-color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .filter-item select:focus, .filter-item input:focus {
+        border-color: #3bc1d1;
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(59, 193, 209, 0.2);
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="month"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        filter: invert(68%) sepia(35%) saturate(543%) hue-rotate(137deg) brightness(91%) contrast(88%);
+    }
+
+    .top-stats-row {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        text-align: center;
+    }
+
+    .card-header {
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8));
+        color: white;
+        font-size: 9px;
+        padding: 5px;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    .big-value {
+        font-size: 24px;
+        font-weight: 800;
+        padding: 15px 0;
+        color: #333;
+        transition: transform 0.2s;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 300px 1fr 1fr;
+        gap: 20px;
+    }
+
+    .side-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .chart-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .chart-title {
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #444;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    .ranking-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .ranking-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #f9f9f9;
+        font-size: 13px;
+    }
+
+    .ranking-item span:first-child {
+        font-weight: 600;
+        color: #3bc1d1;
+    }
+
+    .location-box {
+        text-align: center;
+        padding: 10px;
+    }
+
+    .location-name {
+        font-size: 18px;
+        font-weight: 800;
+        color: #2c3e50;
+        display: block;
+    }
+
+    .location-sub {
+        font-size: 11px;
+        color: #7f8c8d;
+    }
+
+    canvas {
+        max-width: 100%;
+        height: auto !important;
+    }
+    .pie-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centers the pie chart */
+}
+
+#typePieChart {
+    max-width: 400px !important; 
+    max-height: 400px !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-container">
+    <div class="filter-section">
+        <div class="filter-info-text">
+            <b id="current-view-label">Year 2026</b>
+        </div>
+        
+        <div class="filter-controls-group">
+            <div class="filter-item">
+                <select id="viewType" onchange="toggleInputs()">
+                    <option value="daily">Daily</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly" selected>Yearly</option>
+                </select>
+            </div>
+
+            <div class="filter-item" id="dayInput" style="display:none;">
+                <input type="date" id="targetDate" onchange="loadAnalytics()">
+            </div>
+
+            <div class="filter-item" id="monthInput" style="display:none;">
+                <input type="month" id="targetMonth" onchange="loadAnalytics()">
+            </div>
+
+            <div class="filter-item" id="yearInput">
+                <input type="number" id="targetYear" value="2026" min="2020" max="2030" onchange="loadAnalytics()">
+            </div>
+        </div>
+    </div>
+
+    <div class="top-stats-row">
+        <div class="stat-card">
+            <div class="card-header">Total Reports</div>
+            <div class="big-value" id="total-val">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="card-header">Resolved</div>
+            <div class="big-value" style="color: #27ae60;" id="resolved-val">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="card-header">Pending</div>
+            <div class="big-value" style="color: #f39c12;" id="pending-val">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="card-header">Assigned</div>
+            <div class="big-value" style="color: #2980b9;" id="assigned-val">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="card-header">Working In Progress</div>
+            <div class="big-value" style="color: #8e44ad;" id="wip-val">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="card-header">Rejected</div>
+            <div class="big-value" style="color: #c0392b;" id="rejected-val">0</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="side-panel">
+            <div class="chart-card location-box">
+                <div class="chart-title">Frequent Location</div>
+                <span class="location-name" id="top-loc-name">--</span>
+                <span class="location-sub">Most reported area in this period</span>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Ranking of Reported Types</div>
+                <div class="ranking-list" id="rank-container"></div>
+            </div>
+
+            <div class="chart-card" style="text-align: center;">
+                <div class="chart-title">Resolution Efficiency</div>
+                <div id="res-rate-val" style="font-size: 36px; font-weight: 900; color: #3bc1d1;">0%</div>
+                <span class="location-sub">Percentage of reports resolved</span>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">Reports Base on Type (Count)</div>
+            <canvas id="typeBarChart"></canvas>
+        </div>
+
+        <div class="chart-card pie-container">
+            <div class="chart-title">Percentage Breakdown</div>
+            <canvas id="typePieChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let barChart, pieChart;
+
+    function toggleInputs() {
+        const type = document.getElementById('viewType').value;
+        document.getElementById('dayInput').style.display = type === 'daily' ? 'block' : 'none';
+        document.getElementById('monthInput').style.display = type === 'monthly' ? 'block' : 'none';
+        document.getElementById('yearInput').style.display = type === 'yearly' ? 'block' : 'none';
+        loadAnalytics();
+    }
+
+    async function loadAnalytics() {
+        const type = document.getElementById('viewType').value;
+        const date = document.getElementById('targetDate').value;
+        const month = document.getElementById('targetMonth').value;
+        const year = document.getElementById('targetYear').value;
+
+        const label = document.getElementById('current-view-label');
+        if (type === 'daily') label.innerText = `Date: ${date}`;
+        else if (type === 'monthly') label.innerText = `Month: ${month}`;
+        else label.innerText = `Year: ${year}`;
+
+        const url = `/api/analytics-data?type=${type}&date=${date}&month=${month}&year=${year}`;
+        
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            const statMapping = {
+                'total-val': data.total,
+                'resolved-val': data.resolved,
+                'pending-val': data.pending,
+                'assigned-val': data.assigned,
+                'wip-val': data.wip,
+                'rejected-val': data.rejected
+            };
+
+            Object.keys(statMapping).forEach(id => {
+                const el = document.getElementById(id);
+                const newVal = statMapping[id];
+                if (el.innerText !== String(newVal)) {
+                    el.style.transform = 'scale(1.1)';
+                    setTimeout(() => el.style.transform = 'scale(1)', 200);
+                }
+                el.innerText = newVal;
+            });
+
+            document.getElementById('top-loc-name').innerText = data.top_location;
+            document.getElementById('res-rate-val').innerText = data.resolution_rate;
+
+            const rankContainer = document.getElementById('rank-container');
+            rankContainer.innerHTML = data.rankings.map((name, i) => `
+                <div class="ranking-item">
+                    <span>#${i+1} ${name}</span>
+                    <span>${data.categories[name]}</span>
+                </div>
+            `).join('');
+
+            updateCharts(data.chart_data);
+        } catch (error) {
+            console.error("Error loading analytics:", error);
+        }
+    }
+
+    function updateCharts(chartValues) {
+        const labels = ['Pavement', 'Weather', 'Drainage', 'Traffic', 'Obstruction'];
+        const colors = ['#0e3e4d', '#3bc1d1', '#f1c40f', '#27ae60', '#e74c3c'];
+
+        if (barChart) barChart.destroy();
+        if (pieChart) pieChart.destroy();
+
+        const barCtx = document.getElementById('typeBarChart').getContext('2d');
+        barChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Reports',
+                    data: chartValues,
+                    backgroundColor: '#3bc1d1'
+                }]
+            },
+            options: { 
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        const pieCtx = document.getElementById('typePieChart').getContext('2d');
+        pieChart = new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: chartValues,
+                    backgroundColor: colors
+                }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const now = new Date();
+        document.getElementById('targetDate').valueAsDate = now;
+        document.getElementById('targetMonth').value = now.toISOString().slice(0, 7);
+        document.getElementById('targetYear').value = now.getFullYear();
+        loadAnalytics();
+    });
+</script>
+{% endblock %}

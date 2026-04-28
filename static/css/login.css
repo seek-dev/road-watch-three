@@ -1,0 +1,250 @@
+#index-body {
+    padding: 60px 0;
+    min-height: calc(100vh - 80px); /* Adjusts for your header height */
+    display: flex;
+    align-items: center;    /* Vertical Center */
+    justify-content: center; /* Horizontal Center */
+}
+
+.form-container {
+    background-color: rgba(255, 255, 255, 0.02); 
+    backdrop-filter: blur(10px); 
+    border-radius: 30px; 
+    padding: 50px; /* Increased padding for a more "premium" feel */
+    
+    /* YOUR DESIGN SPECS */
+    width: 600px; 
+    max-width: 90%; /* Crucial: allows it to shrink on mobile phones */
+    min-height: 450px; 
+    
+    /* Center Fix */
+    margin: auto; 
+    
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    text-align: center; /* Centers the H2 and Button text */
+}
+
+/* Designing the Components specifically */
+.form-container .form-control {
+    border-radius: 15px; /* Slightly rounder to match 30px box */
+    padding: 15px 20px;
+    height: 55px; /* Taller inputs look more modern */
+    border: 1px solid #ddd;
+    margin-bottom: 25px;
+    background: white;
+}
+
+.form-container h2 {
+    color: #924293;
+    font-family: 'Young Serif', serif;
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+}
+
+.btn-login {
+    background-color: #924293;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    background-color: #7a357a;
+    transform: translateY(-2px);
+    color: white;
+}
+
+#email, #password {
+    background-color: transparent; 
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    color: white;
+}
+
+
+
+#email:focus, #password:focus {
+    outline: none;
+    border-color: #924293;
+    box-shadow: 0 0 15px rgba(146, 66, 147, 0.4);
+}
+
+
+@media (min-width: 991px) {
+    #email {
+    /* Your existing design */
+    border-radius: 15px;
+    height: 55px;
+    padding-left: 20px;
+    
+    /* THE ICON MAGIC */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23924293' class='bi bi-envelope-fill' viewBox='0 0 16 16'%3E%3Cpath d='M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 30px center; /* Puts it 20px from the right edge */
+    background-size: 20px; /* Controls icon size */
+    
+    /* Ensure text doesn't overlap the icon */
+    padding-right: 50px; 
+    
+    transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    #password {
+        /* Your existing design */
+        border-radius: 15px;
+        height: 55px;
+        padding-left: 20px;
+        padding-right: 50px; 
+        
+        /* LOCK ICON MAGIC */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23924293' class='bi bi-lock-fill' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 20px center;
+        background-size: 25px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+        border: 1px solid #ddd;
+    }
+    #email, #password {
+    background-color: transparent; 
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 100px;
+    color: white;
+
+    
+}
+}
+
+
+/* 3. The Glassmorphism Card Style */
+
+#index-body {
+    padding: 60px 0;
+    min-height: calc(100vh - 80px); /* Adjusts for your header height */
+    display: flex;
+    align-items: center;    /* Vertical Center */
+    justify-content: center; /* Horizontal Center */
+}
+
+.form-container {
+    background-color: rgba(255, 255, 255, 0.02); 
+    backdrop-filter: blur(10px); 
+    border-radius: 30px; 
+    padding: 50px; /* Increased padding for a more "premium" feel */
+    
+    /* YOUR DESIGN SPECS */
+    width: 600px; 
+    max-width: 90%; /* Crucial: allows it to shrink on mobile phones */
+    min-height: 450px; 
+    
+    /* Center Fix */
+    margin: auto; 
+    
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    text-align: center; /* Centers the H2 and Button text */
+}
+
+/* Designing the Components specifically */
+.form-container .form-control {
+    border-radius: 15px; /* Slightly rounder to match 30px box */
+    padding: 15px 20px;
+    height: 55px; /* Taller inputs look more modern */
+    border: 1px solid #ddd;
+    margin-bottom: 25px;
+    background: white;
+}
+
+.form-container h2 {
+    color: #924293;
+    font-family: 'Young Serif', serif;
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+}
+
+.btn-login {
+    background-color: #924293;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    background-color: #7a357a;
+    transform: translateY(-2px);
+    color: white;
+}
+
+#email, #password {
+    background-color: transparent; 
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    color: white;
+}
+
+
+
+#email:focus, #password:focus {
+    outline: none;
+    border-color: #924293;
+    box-shadow: 0 0 15px rgba(146, 66, 147, 0.4);
+}
+
+
+@media (min-width: 991px) {
+    #email {
+    /* Your existing design */
+    border-radius: 15px;
+    height: 55px;
+    padding-left: 20px;
+    
+    /* THE ICON MAGIC */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23924293' class='bi bi-envelope-fill' viewBox='0 0 16 16'%3E%3Cpath d='M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 30px center; /* Puts it 20px from the right edge */
+    background-size: 20px; /* Controls icon size */
+    
+    /* Ensure text doesn't overlap the icon */
+    padding-right: 50px; 
+    
+    transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    #password {
+        /* Your existing design */
+        border-radius: 15px;
+        height: 55px;
+        padding-left: 20px;
+        padding-right: 50px; 
+        
+        /* LOCK ICON MAGIC */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23924293' class='bi bi-lock-fill' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 20px center;
+        background-size: 25px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+        border: 1px solid #ddd;
+    }
+    #email, #password {
+    background-color: transparent; 
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 100px;
+    color: white;
+
+    
+}
+}

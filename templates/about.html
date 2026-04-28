@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>RoadWatch - AI Evaluation Engine</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #0a0a0a; color: white; text-align: center; overflow-x: hidden; }
+        .cam-container { position: relative; width: 100%; height: 50vh; background: #000; overflow: hidden; border-bottom: 2px solid #8c42a2; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Scanning UI */
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .line { position: absolute; top: 50%; left: 10%; width: 80%; height: 2px; background: rgba(255,255,255,0.3); transform: translateY(-50%); }
+        .node { position: absolute; top: 50%; width: 15px; height: 15px; border-radius: 50%; background: #444; transform: translate(-50%, -50%); border: 2px solid white; transition: 0.3s; }
+        #left { left: 20%; } #center { left: 50%; } #right { left: 80%; }
+        .node.active { background: #ffb1ff; transform: translate(-50%, -50%) scale(1.4); box-shadow: 0 0 15px #ffb1ff; }
+        .node.done { background: #00ffcc; }
+        #tracker { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; background: #ffb1ff; border-radius: 50%; transform: translate(-50%, -50%); }
+
+        /* Results Panel */
+        .audit-panel { background: #1a1a1a; margin: 15px; padding: 20px; border-radius: 15px; border: 1px solid #333; text-align: left; }
+        .result-box { display: none; }
+        .label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .val { font-size: 18px; font-weight: bold; color: #ffb1ff; margin-bottom: 10px; }
+        
+        /* Controls */
+        .controls { padding: 10px; }
+        .btn-main { padding: 15px 40px; font-size: 18px; background: #8c42a2; color: white; border: none; border-radius: 50px; font-weight: bold; width: 80%; transition: 0.2s; }
+        .btn-main:disabled { background: #333; color: #666; }
+
+        .gallery { display: flex; justify-content: center; gap: 10px; margin: 15px 0; }
+        .box { width: 80px; height: 60px; border: 1px solid #333; background: #111; border-radius: 8px; overflow: hidden; }
+        .box img { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+<div class="cam-container">
+    <video id="cam" autoplay playsinline muted></video>
+    <div class="overlay">
+        <div class="line"></div>
+        <div id="left" class="node"></div>
+        <div id="center" class="node"></div>
+        <div id="right" class="node"></div>
+        <div id="tracker"></div>
+    </div>
+</div>
+
+<div class="audit-panel">
+    <div id="idleMsg" style="text-align: center; color: #666;">Capture <b>Center</b> image to evaluate</div>
+    <div id="resultBox" class="result-box">
+        <div class="label">Hazard Title</div>
+        <div id="resTitle" class="val">---</div>
+        <div class="row">
+            <div class="col-6">
+                <div class="label">Severity</div>
+                <div id="resSev" class="val">--/10</div>
+            </div>
+            <div class="col-6">
+                <div class="label">Status</div>
+                <div id="resStatus" class="val" style="color:#00ffcc">Audited</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="controls">
+    <button id="mainBtn" class="btn-main">Open Camera</button>
+</div>
+
+<div class="gallery">
+    <div class="box" id="leftBox"></div>
+    <div class="box" id="centerBox"></div>
+    <div class="box" id="rightBox"></div>
+</div>
+
+<script type="importmap">
+  { "imports": { "@google/generative-ai": "https://esm.run/@google/generative-ai" } }
+</script>
+
+<script type="module">
+    import { GoogleGenerativeAI } from "@google/generative-ai";
+
+    // Configuration
+    const API_KEY = "AIzaSyAUiXYmG2ekvfyGcghmY7kReIgHZGkmgLc"; 
+    const genAI = new GoogleGenerativeAI(API_KEY);
+    const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
+
+    let cam = document.getElementById("cam");
+    let mainBtn = document.getElementById("mainBtn");
+    let tracker = document.getElementById("tracker");
+    let isRunning = false;
+    let centerYaw = null;
+    let currentZone = null;
+    let captured = { left: false, center: false, right: false };
+
+    mainBtn.onclick = () => {
+        if(!isRunning) startCam();
+        else capture();
+    };
+
+    async function startCam() {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        cam.srcObject = stream;
+        window.addEventListener("deviceorientation", handleMotion);
+        isRunning = true;
+        mainBtn.innerText = "Capture";
+        mainBtn.disabled = true;
+    }
+
+    function handleMotion(e) {
+        if (centerYaw === null) centerYaw = e.alpha;
+        let diff = e.alpha - centerYaw;
+        if (diff > 180) diff -= 360; if (diff < -180) diff += 360;
+
+        tracker.style.left = (50 + diff * 2) + "%";
+        
+        let zone = null;
+        if (diff < -15) zone = "left";
+        else if (Math.abs(diff) < 6) zone = "center";
+        else if (diff > 15) zone = "right";
+
+        document.querySelectorAll(".node").forEach(n => n.classList.remove("active"));
+        if(zone) {
+            document.getElementById(zone).classList.add("active");
+            currentZone = zone;
+            if(!captured[zone]) mainBtn.disabled = false;
+        } else {
+            mainBtn.disabled = true;
+        }
+    }
+
+    async function capture() {
+        if(!currentZone || captured[currentZone]) return;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = cam.videoWidth; canvas.height = cam.videoHeight;
+        canvas.getContext("2d").drawImage(cam, 0, 0);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+
+        document.getElementById(currentZone + "Box").innerHTML = `<img src="${dataUrl}">`;
+        document.getElementById(currentZone).classList.add("done");
+        captured[currentZone] = true;
+
+        // If we captured the center, run the AI Evaluation
+        if(currentZone === "center") {
+            runAIEvaluation(dataUrl);
+        }
+    }
+
+async function runAIEvaluation(base64Image) {
+    const loading = document.getElementById("ai-loading");
+    const titleBox = document.getElementById("form-title");
+    const sevBox = document.getElementById("form-sev");
+    
+    loading.style.display = "block";
+    titleBox.innerText = "Analyzing...";
+
+    try {
+        const prompt = `Act as a Road Safety Expert. Evaluate this hazard image.
+                        
+                        VALIDATION RULES:
+                        1. If the image is NOT a road or public infrastructure, return "INVALID".
+                        2. If the image shows only tiny cracks, surface weathering, or minor cosmetic issues that do not obstruct traffic or pose a safety risk, return "INVALID".
+                        
+                        SCORING GUIDELINE:
+                        - Unpaved roads or gravel: LOW severity (3-4). 
+                        - Life-threatening issues (deep holes, landslides, major obstructions): HIGH (9-10).
+                        
+                        If valid, return ONLY: TITLE: [name] | SEVERITY: [score/10]
+                        If invalid, return ONLY: TITLE: INVALID | SEVERITY: N/A`;
+
+        const result = await model.generateContent([
+            prompt, 
+            { inlineData: { data: base64Image.split(',')[1], mimeType: "image/jpeg" } }
+        ]);
+        
+        const text = await result.response.text();
+        const [titlePart, sevPart] = text.split('|');
+        
+        loading.style.display = "none";
+        
+        const title = titlePart.replace("TITLE:", "").trim();
+        const severity = sevPart.replace("SEVERITY:", "").trim();
+
+        if (title === "INVALID") {
+            titleBox.style.color = "#ff4444"; // Red for invalid
+            titleBox.innerText = "Not a Road Hazard";
+            sevBox.innerText = "Small cracks or non-road images are not reportable.";
+            document.getElementById('submit-btn').disabled = true; // Block submission
+        } else {
+            titleBox.style.color = "#ffb1ff"; // Theme color for valid
+            titleBox.innerText = title;
+            sevBox.innerText = "Severity Score: " + severity;
+            document.getElementById('submit-btn').disabled = false;
+        }
+        
+    } catch (err) {
+        console.error(err);
+        loading.style.display = "none";
+        titleBox.innerText = "Analysis Failed";
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+#report-detaile-container {
+  display: none;
+    position: fixed;
+    top: 0px;
+    left: 70px;
+    width: 350px;
+    background: white;
+    z-index: 3000;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    overflow: hidden;
+    border-radius: 0;
+}
+
+
+
+#carousel-container::-webkit-scrollbar { display: none; }
+
+#detail-carousel-track {
+    display: flex;
+    width: 100%;
+}
+/* Force Horizontal Swipe */
+#carousel-container {
+    width: 100%;
+    height: 220px;
+    background: #111;
+    overflow-x: auto;
+    overflow-y: hidden;
+    display: block;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+
+#carousel-container::-webkit-scrollbar {
+    display: none; /* Hide scrollbar for mobile-app feel */
+}
+
+#detail-carousel-track {
+    display: flex;
+    flex-wrap: nowrap;
+    height: 100%;
+}
+
+/* Photo Slide as Background */
+
+.carousel-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    background-position: center;
+    background-size: cover;
+}
+
+/* Navigation Buttons */
+.carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3015;
+    background: rgba(255, 255, 255, 0.7);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+.carousel-nav:hover { background: white; }
+.carousel-nav.prev { left: 10px; }
+.carousel-nav.next { right: 10px; }
+
+/* Hide nav buttons on mobile/touch screens */
+@media (hover: none) and (pointer: coarse) {
+    .carousel-nav { display: none; }
+}
+
+/* Ensure track remains horizontal */
+#carousel-container {
+    width: 100%;
+    height: 220px;
+    background: #111;
+    overflow-x: auto;
+    scroll-behavior: smooth; /* Smooth sliding when clicking buttons */
+    scroll-snap-type: x mandatory;
+}
+
+#detail-carousel-track {
+    display: flex;
+    flex-wrap: nowrap;
+    height: 100%;
+}
+
+
+
+
+@media (max-width: 768px){
+    #report-detaile-container {
+    display: none;
+    position: fixed;
+    top: 80px;
+    left: 15px;
+    width: 350px;
+    background: white;
+    z-index: 3000;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    overflow: hidden;
+}
+
+}
+/* Container that handles the bottom border and centering */
+.tabs-container {
+    width: 100%;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: center; /* This centers the tabs horizontally */
+    background: #fff;
+}
+
+.tabs {
+    display: flex;
+    gap: 20px; /* Space between the two tabs */
+}
+
+.tab {
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+.tab:hover {
+    color: #111;
+}
+
+/* The "Active" state with a bottom indicator line */
+.tab.active {
+    color: #007bff; /* Use your primary brand color here */
+}
+
+.tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; /* Aligns exactly with the container border */
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #007bff; /* The blue underline */
+}
+/* Container for the reporter row */
+.reporter-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;        /* Slightly wider gap for better readability */
+    margin-top: 8px;
+    padding: 2px 0;
+}
+
+/* The Profile Icon */
+.report-icon {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    border-radius: 50%; /* Optional: keeps it circular if your png allows */
+}
+
+/* The Name Text */
+.reporter-name {
+    margin: 0;
+    font-size: 20px;
+    color: #000000;
+    font-weight: bold; /* Increased to 600 for a more "header" feel */
+    line-height: 1.2;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+
+
+.info-content {
+    display: flex;
+    flex-direction: column; /* Stacks label over value slightly */
+}
+
+.info-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #999;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+.info-value {
+    font-size: 14px;
+    color: #333;
+    font-weight: 500;
+    margin-top: -2px; /* Pulls text closer to label */
+}
+.vouch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+    background-color: #fff;
+    border-top: 1px solid #eee; /* Optional: separates it from details above */
+    border-radius: 20px;
+}
+
+.flex-spacer {
+    flex: 1; /* This invisible box takes up space on the left */
+}
+
+.vouch-text {
+    font-size: 13px;
+    color: #999;
+    margin: 0;
+    text-align: center;
+    flex: 2; /* Gives the text more priority in the center */
+}
+
+.vouch-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    cursor: pointer;
+    flex: 1;
+    display: flex;
+    justify-content: flex-end; /* Pushes the actual image to the right */
+    text-align: right;
+}
+
+#comment-icon {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.2s;
+}
+
+.vouch-bar:hover {
+    background-color: #8fb9e4;
+}
+
+.comment-input-wrapper {
+    display: none; /* Controlled by JS toggle */
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 0;
+}
+
+#vouch-comment-field {
+    flex-grow: 1; /* Takes up all available space */
+    padding: 10px 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px; /* Rounded pill shape */
+    font-size: 14px;
+    outline: none;
+    background-color: #f8f9fa;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+#vouch-comment-field:focus {
+    border-color: #1a73e8;
+    background-color: #fff;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.1);
+}
+
+#submit-vouch-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background-color: #1a73e8;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+    flex-shrink: 0; /* Prevents button from squishing */
+}
+
+#submit-vouch-btn:hover {
+    background-color: #1557b0;
+    transform: scale(1.05);
+}
+
+#submit-vouch-btn:active {
+    transform: scale(0.95);
+}
+
+.send-img {
+    width: 18px; 
+    height: 18px; 
+    filter: brightness(0) invert(1); /* Makes the black icon white */
+}
+
+.vouches-container {
+   
+    color: white;  /* Change text to white so it's readable on blue */
+    margin-bottom: 15px;
+}
+
+/* Fix the name color and comment color for the blue background */
+.vouches-container span {
+    color: rgb(0, 0, 0) !important; 
+}
+
+.vouch-comment {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(0, 0, 0, 0.9); /* Slightly transparent white for the comment */
+}
+/* Individual Vouch Card */
+.vouch-item {
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background-color: #cecccc; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); 
+    
+}
+
+.vouch-item:hover {
+    transform: translateY(-2px); /* Slight lift on hover */
+}
+
+/* User Header Section */
+.vouch-user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Profile Picture */
+.vouch-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid white;
+}
+
+/* User Name */
+.vouch-user-name {
+    font-weight: 600;
+    color: white; /* Note: White might be hard to see on #ccd0d4 */
+    font-size: 14px;
+}
+
+/* Comment Text */
+.vouch-comment-text {
+    margin: 4px 0 0 42px; /* Aligns text under the name */
+    font-size: 13px;
+    color: rgba(0, 0, 0, 0.9);
+    line-height: 1.4;
+}
+/* The main shell */
+#view-reports-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding: 20px;
+    background-color: #f8f9fa;
+}
+
+/* Individual Barangay Row */
+.reports-feed-container-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* The Barangay Title */
+.brgy-title {
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #333;
+    margin: 0;
+    position: sticky;
+    left: 0;
+}
+
+/* The Horizontal Scrolling Area */
+.report-columns-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 16px;
+    padding-bottom: 10px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Individual Report Card (Column) */
+.report-detail-container-bottom-sheet-column {
+    flex: 0 0 280px; /* This keeps the card width fixed */
+    width: 280px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #eee;
+}
+
+/* Image Container */
+.carousel-container-wrapper {
+    width: 100%;
+    height: 180px;
+    background-color: #e2e5e7;
+}
+
+/* Text Container */
+.report-detail-container-bottom-sheet-text {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Status Pill Styling */
+.report-status-bottom-sheet {
+    margin: 5px 0;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    background: #fff3cd;
+    color: #856404;
+    border-radius: 20px;
+    width: fit-content;
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoadWatch Admin Portal</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/city_admin/test.css') }}"/>
+
+    <style>
+        /* Floating Map Toggle */
+.map-style-toggle {
+    position: absolute; /* Relative to map-wrapper */
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999; /* Below sidebars but above map */
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 4px;
+    border-radius: 50px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.toggle-track {
+    display: flex;
+    position: relative;
+    width: 200px;
+    height: 36px;
+    align-items: center;
+    cursor: pointer;
+}
+
+.toggle-label {
+    flex: 1;
+    text-align: center;
+    z-index: 2;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #444;
+    transition: color 0.3s;
+    user-select: none;
+}
+
+.toggle-label.active {
+    color: #fff;
+}
+
+.toggle-knob {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: #1a1a1a; /* Dark professional theme */
+    border-radius: 50px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+}
+
+/* Sliding Logic */
+.sat-active .toggle-knob {
+    left: 50%;
+}</style>
+</head>
+<body>
+
+    <div class="app-shell">
+        <aside class="floating-sidebar">
+            <div class="sidebar-middle-group">
+                <div class="logo-container">
+                    <img src="/static/assets/cctv.png" 
+                         style="width: 100%; height: 100%; object-fit: contain;" 
+                         alt="Logo">
+                </div>
+
+                <div class="sidebar-item" onclick="window.location.href='{{ url_for('brgy_team_management') }}'" data-tooltip="Team Management"><i class="fa-solid fa-users-rectangle"></i></div>
+                <div class="sidebar-item" data-tooltip="Analytics"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="sidebar-item" data-tooltip="Notifications"><i class="fa-solid fa-bell"></i></div>
+                <div class="sidebar-item" data-tooltip="System Settings"><i class="fa-solid fa-gear"></i></div>
+            </div>
+            <div class="sidebar-item" id = "profile-sidebar" data-tooltip="Profile"><i class="fa-solid fa-circle-user"></i></div>
+        </aside>
+
+        <div class="main-container">
+            <header id="header">
+                <div id="user-info-container">
+                    <div id="text-container">
+                        <h2 id="user-name">{{ session['profile_info']['first_name'] + ' ' + session['profile_info']['last_name'] if session.get('profile_info') else 'User' }}</h2>
+                        <p id="brgy-position">{{ session['admin_level'] if session.get('admin_level') else 'User' }}</p>
+                    </div>
+                    <img src="/static/assets/profile-icon.png" class="profile-avatar" alt="Profile">                
+                </div>
+            </header>
+
+            <main class="map-wrapper">
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3>ACTIVE HAZARDS</h3>
+                    </div>
+
+                    <div class="status-toggle">
+                        <button class="status-btn active" data-filter="Ongoing" onclick="switchTab(this, 'ongoing-list')" onclick >Ongoing</button>
+                        <button class="status-btn" data-filter="Resolved" onclick="switchTab(this, 'resolved-list')">Resolved</button>
+                        <button class="status-btn" data-filter="Pending" onclick="switchTab(this, 'pending-list')">Pending</button>
+                    </div>
+
+                    <div id="ongoing-list" class="tab-content">
+                    </div>
+
+                    <div id="resolved-list" class="tab-content" style="display: none;">
+                    </div>
+
+                    <div id="pending-list" class="tab-content" style="display: none;">
+                    </div>
+                </div>
+                <div class="second-header">
+                    <div id="brgy-info" style="display: flex; align-items: center; gap: 15px; flex-shrink: 0;">
+                        <img id="brgy-admin-logo" src="https://via.placeholder.com/50">
+                        <h1 id="brgy-name">{{ session['brgy'] }}</h1>
+                    </div>
+
+                    <div class="filter-group">
+                        <button class="filter-btn" data-filter="All"><i class="fa-solid fa-road"></i> All</button>
+                        <button class="filter-btn" data-filter="Pavement"><i class="fa-solid fa-road"></i> Pavement</button>
+                        <button class="filter-btn" data-filter="Weather"><i class="fa-solid fa-cloud-sun"></i> Weather</button>
+                        <button class="filter-btn" data-filter="Drainage"><i class="fa-solid fa-faucet-drip"></i> Drainage</button>
+                        <button class="filter-btn" data-filter="Traffic"><i class="fa-solid fa-car"></i> Traffic</button>
+                        <button class="filter-btn" data-filter="Obstruction"><i class="fa-solid fa-shuttle-space"></i> Obstruction</button>
+                    </div>
+                </div>
+
+                <div id="report-detail-container">
+                    <button id="close-detail-btn">&times;</button>
+                    
+                    <div class="report-header-row">
+                        <h2 id="report-details">Report Details</h2>
+                        <p class="id">ID: <span id="report-id">12345678</span></p>
+                    </div>
+
+                    <div id="photo-container">
+                        <img id="main-report-photo" 
+                            src="{{ url_for('static', filename='uploads/3a72bdb4-874d-4e81-aaa1-6dfaded00374_center.jpg') }}" 
+                            alt="Hazard">                    
+                    </div>
+
+                    <div id="photo-selector-container">
+                        <div class="thumb active" onclick="changePhoto(0)">PIC 1</div>
+                        <div class="thumb" onclick="changePhoto(1)">PIC 2</div>
+                        <div class="thumb" onclick="changePhoto(2)">PIC 3</div>
+                    </div>
+
+                    <div id="report-info">
+                        <h3 id="report-title">POTHOLE ON MAIN STREET</h3>
+                        <p><strong>Type:</strong> <span id="report-type">Pavement</span></p>
+                        <p><strong>Reported By:</strong> <span id="report-author">IAN DERRICK CEA</span></p>
+                        <p><strong>Status:</strong> <span id="report-status">Ongoing</span></p>
+                        <p><strong>Date:</strong> <span id="report-date">2023-10-01</span></p>
+                        <p><strong>Location:</strong> <span id="report-location">123 Main St, Barangay Sample Name</span></p>
+                        <p><strong>Description:</strong></p>
+                        <p id="report-description">Pothole detected near the intersection. Requires immediate filling before rainy season.</p>
+                    </div>
+                    <div id="vouches-container">
+                        <h3>Vouches <span id="vouch-count">0</span></h3>
+                        
+                        <div id="vouch-list">
+                            
+                        </div>
+                    </div>
+                </div>
+                <div id="admin-actions">
+                    {% if can_assign_task%}
+                        <button id="resolve-btn">Assign Officer</button>
+                    {% endif %}
+                
+                    {% if can_manage_report %}
+                        <button id="comment-btn">Reject Report</button>
+                    {% endif %}
+                </div>
+                <div class="map-style-toggle" id="style-toggle-container">
+                    <div class="toggle-track">
+                        <div id="toggle-knob" class="toggle-knob"></div>
+                        <span class="toggle-label left active" onclick="switchMap('standard')">Standard</span>
+                        <span class="toggle-label right" onclick="switchMap('satellite')">Satellite</span>
+                    </div>
+                </div>
+                
+                <div id="map"></div>
+                
+            </main>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js"></script>
+    <script>
+       var map = L.map('map', { zoomControl: false }).setView([14.5591, 121.0258], 13);
+
+// 1. Define Standard Vector Layer
+var standardLayer = L.maplibreGL({ 
+    style: 'https://tiles.openfreemap.org/styles/liberty' 
+}).addTo(map);
+
+// 2. Define Satellite Hybrid Layer (Imagery + Labels)
+var satelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri'
+});
+var labelTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+    pane: 'markerPane' // Ensures labels stay above satellite but below markers
+});
+var satelliteHybrid = L.layerGroup([satelliteTiles, labelTiles]);
+
+// 3. Switcher Function
+window.switchMap = function(style) {
+    const container = document.getElementById('style-toggle-container');
+    const labels = container.querySelectorAll('.toggle-label');
+
+    if (style === 'satellite') {
+        if (!map.hasLayer(satelliteHybrid)) {
+            map.removeLayer(standardLayer);
+            satelliteHybrid.addTo(map);
+            container.classList.add('sat-active');
+            labels[0].classList.remove('active');
+            labels[1].classList.add('active');
+        }
+    } else {
+        if (!map.hasLayer(standardLayer)) {
+            map.removeLayer(satelliteHybrid);
+            standardLayer.addTo(map);
+            container.classList.remove('sat-active');
+            labels[1].classList.remove('active');
+            labels[0].classList.add('active');
+        }
+    }
+};
+
+        fetch('/api/get-brgy-logo')
+        .then(response => response.json())
+        .then(data => {
+            const logoImg = document.getElementById('brgy-admin-logo');
+            if (logoImg && data.logo_url) {
+                logoImg.src = data.logo_url;
+            }
+        })
+        
+        .catch(err => console.error('Error loading logo:', err));
+        fetch('/api/get-brgy-name')
+    .then(response => response.json())
+    .then(data => {
+        const nameElem = document.getElementById('brgy-name');
+        // Change data.barangay_name to data.brgy_name
+        if (nameElem && data.brgy_name) { 
+            nameElem.textContent = data.brgy_name;
+        }
+    })
+    .catch(err => console.error("Error fetching brgy:", err));
+function switchTab(button, tabId) {
+    // 1. Remove 'active' class from all buttons
+    document.querySelectorAll('.status-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // 2. Add 'active' class to clicked button
+    button.classList.add('active');
+
+    // 3. Hide all list containers
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.style.display = 'none';
+    });
+
+    // 4. Show the selected container
+    document.getElementById(tabId).style.display = 'block';
+    const type = button.getAttribute('data-filter'); 
+    filterMapMarkers(type);
+}
+
+
+
+    </script>
+        <script src="{{ url_for('static', filename='js/brgy-admin-map.js') }}"></script>
+
+</body>
+</html>

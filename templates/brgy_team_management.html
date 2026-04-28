@@ -1,0 +1,1111 @@
+{% extends "bases/brgy_base.html" %}
+
+{% block title %}Team Management | RoadWatch Admin{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brgy_team_management.css') }}"/>
+
+<style>
+   
+.up-modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none; 
+    align-items: center;
+    justify-content: center;
+    z-index: 11000;
+}
+
+.up-modal-card {
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 24px;
+    padding: 30px;
+    width: 90%;
+    max-width: 460px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    color: #1e293b;
+}
+
+/* Header */
+.up-modal-header {
+    margin-bottom: 20px;
+}
+
+.up-modal-header h3 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin: 0;
+    color: #0f172a;
+}
+
+.up-admin-identity {
+    background: rgba(255, 255, 255, 0.3);
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.up-info-text {
+    font-size: 0.9rem;
+    margin: 5px 0;
+    font-weight: 500;
+    color: #475569;
+}
+
+.up-info-value {
+    color: #3b31ff;
+    font-weight: 700;
+    margin-left: 5px;
+}
+
+.up-permissions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.up-check-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.up-check-item:hover {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: #3b31ff;
+}
+
+.up-check-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #3b31ff;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.up-check-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Danger Border for Specific Items */
+.up-check-item.danger-zone {
+    border-left: 4px solid #ff4d4d;
+}
+
+/* Footer Buttons */
+.up-modal-footer {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.up-btn-save {
+    flex: 2;
+    background: #3b31ff;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 15px -3px rgba(59, 49, 255, 0.3);
+}
+
+.up-btn-cancel {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.05);
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+#manage-admins{
+    overflow: auto;
+}
+#statsDashboardOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4); 
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+#user-statistics-container.dashboard-main-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    width: 90%;
+    max-width: 420px;
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+}
+
+.dash-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.dash-card-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    padding: 20px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stat-card.cyan-accent { background: rgba(255, 204, 0, 0.3); color: #000000; }
+.stat-card.blue-accent { background: rgba(59, 130, 246, 0.3); color: #000000; }
+.stat-card.purple-accent { background: rgba(0, 255, 204, 0.3); color: #000000; }
+ 
+.stat-card-header { display: flex; align-items: center; gap: 8px; }
+.stat-icon { font-size: 14px; }
+.stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; margin: 0; opacity: 0.8; }
+
+.stat-value { font-size: 2rem; font-weight: 800; line-height: 1; }
+.stat-sub { font-size: 10px; opacity: 0.6; font-weight: 500; }
+
+.dash-footer-action {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.btn-suspend-accent {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(239, 68, 68, 0.1);
+    background: rgba(239, 68, 68, 0.08);
+    color: #dc2626;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-suspend-accent:hover {
+    background: #dc2626;
+    color: white;
+    transform: translateY(-2px);
+}
+.btn-activate-accent {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(239, 68, 68, 0.1);
+    background: rgba(239, 68, 68, 0.08);
+    color: #000000;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.btn-activate-accent:hover {
+    background: #0c8942;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-home-accent {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-close-stats {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.m-officer-profile {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.m-avatar-wrapper { position: relative; }
+
+.m-avatar-neon {
+    width: 60px;
+    height: 60px;
+    background: rgba(0, 255, 204, 0.1);
+    border: 2px solid rgba(86, 86, 86, 0.8); /* Your #00ffcc @ 0.8 */
+    color: #444444;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.4rem;
+    box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+}
+
+.m-status-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 3px solid white;
+    background: #363636;
+}
+
+.m-name-display {
+    margin: 0 0 4px 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #1a1a1a;
+}
+
+.m-meta-row { display: flex; gap: 10px; align-items: center; }
+
+.m-id-chip {
+    font-family: 'Monaco', monospace;
+    font-size: 11px;
+    background: rgba(0, 0, 0, 0.05);
+    color: #64748b;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.m-status-tag {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: rgba(0, 0, 0, 0.8); 
+    letter-spacing: 0.5px;
+}
+
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="content-header">
+        <h1>Team Management</h1>
+        <p class="subtitle">Barangay {{ session['brgy'] }} Administrative Portal</p>
+        <div class="header-divider"></div>
+    </div>
+
+    <div class="team-layout-wrapper">
+
+        {%if can_share_registration_link%}
+        <div class="registration-invite-container" id="printable-invitation">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-qrcode"></i> Access Invitation</h3>
+                <button class="btn-action" style="padding: 5px 8px;" onclick="printInvite()"><i class="fa-solid fa-print"></i></button>
+            </div>
+            
+            <div class="qr-wrapper">
+                <div class="qr-container">
+                    <div class="qr-glow"></div>
+                    <div class="qr-frame">
+                        <img id="qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=http://localhost:3000/registration/{{ session.get('user_id') }}" alt="QR Link">
+                    </div>
+                </div>
+                <div class="qr-details">
+                    <p class="invite-status">
+                        <span class="status-dot online"></span> 
+                        {{ (session['profile_info']['first_name'] + ' ' + session['profile_info']['last_name'] if session.get('profile_info') else 'User') | upper }}
+                    </p>                    
+                    <div class="qr-link-display">
+                        <code id="reg-link">http://localhost:3000/field_officer/registration/{{ session.get('user_id') }} </code>
+                        <button class="btn-action" style="border:none;" onclick="copyLink()">
+                            <i class="fa-regular fa-copy" id="copy-icon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <p style="font-size: 12px; opacity: 0.6; margin-top: 20px;">AUTHORIZED PERSONNEL ACCESS ONLY</p>
+            </div>  
+        </div>
+        {% endif %}
+
+        <div class="team-management-panels">
+            <div class="panel-header-tabs">
+                <button class="tab-btn active" onclick="switchTab(event, 'active-personnel')">Manage Field Officer</button>
+                {% if can_approve %}
+                    <button class="tab-btn" onclick="switchTab(event, 'approve-officers')">Approve Officers</button>
+                {% endif %}
+                
+                {% if can_manage_admin %}
+                    <button class="tab-btn" onclick="switchTab(event, 'manage-admins')">Manage Admins</button>
+                {% endif %}
+            </div>
+
+            <div id="active-personnel" class="tab-content active">
+                <table class="officer-table">
+                    <thead>
+                        <tr><th>Officer ID</th><th>Name</th><th>Status</th><th style="text-align: center;">Action</th></tr>
+                    </thead>
+                    <tbody>
+                        
+                    </tbody>
+                </table>
+            </div>
+
+            {% if can_approve %}
+            <div id="approve-officers" class="tab-content">
+                <table class="approve-officer-table">
+                    <thead>
+                        <tr>
+                            <th>Officer ID</th>
+                            <th>Name</th>
+                            <th>Invited By</th>
+                            <th style="text-align: center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if can_manage_admin %}
+            <div id="manage-admins" class="tab-content" style="position: relative; min-height: 300px;">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>Name</th><th>Admin Level</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><div class="user-cell"><div class="avatar">IC</div><span>Ian Derrick Cea</span></div></td>
+                            <td><span class="badge">Brgy Admin</span></td>
+                             {% if can_manage_admin %}
+                            <td><button class="btn-action">Action</button></td>
+                            {% endif %}
+                        </tr>
+                    </tbody>
+                </table>
+                {% if can_add_admin %}
+                <button class="fab-add" onclick="openAddAdminModal()" title="Add New Administrator">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div id="addAdminModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-shield"></i> Create Administrator</h3>
+                <button class="close-modal" onclick="closeAddAdminModal()">&times;</button>
+            </div>
+            
+            <div class="modal-mode-selector">
+                <button type="button" class="mode-btn active" onclick="setModalMode('manual', event)">Manual Input</button>
+                <button type="button" class="mode-btn" onclick="setModalMode('invite', event)">Email Invitation</button>
+            </div>
+
+            <form id="addAdminForm" onsubmit="submitNewAdmin(event)">
+                <input type="hidden" name="creation_mode" id="creation_mode" value="manual">
+                
+                <div class="modal-body">
+                    <div id="manual-fields">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>First Name</label>
+                                <input type="text" name="first_name" class="manual-input" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Last Name</label>
+                                <input type="text" name="last_name" class="manual-input" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="permissions-section">
+                        <label class="section-label">Administrative Privileges</label>
+                        <div class="permissions-grid">
+                            <label class="check-item">
+                                <input type="checkbox" name="perm_manage_report" >
+                                <span class="check-box"></span>
+                                <span class="check-label">Manage Reports</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="perm_assign_task" >
+                                <span class="check-box"></span>
+                                <span class="check-label">Assign Tasks</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="perm_share_link">
+                                <span class="check-box"></span>
+                                <span class="check-label">Share Registration Link</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="perm_can_manage_admin">
+                                <span class="check-box"></span>
+                                <span class="check-label">Manage Admin</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="perm_create_admin">
+                                <span class="check-box"></span>
+                                <span class="check-label">Create Co-Admins</span>
+                            </label>
+                            <label class="check-item danger">
+                                <input type="checkbox" name="perm_suspend_officer">
+                                <span class="check-box"></span>
+                                <span class="check-label">Suspend Field Officers</span>
+                            </label>
+                            <label class="check-item danger">
+                                <input type="checkbox" name="perm_approve_officer">
+                                <span class="check-box"></span>
+                                <span class="check-label">Approve Field Officers</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="email@barangay.gov.ph" required>
+                    </div>
+
+                    <p class="modal-note" id="mode-note">The admin will receive a temporary password via email.</p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeAddAdminModal()">Cancel</button>
+                    <button type="submit" class="btn-primary" id="submit-btn">Generate Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="updatePrivilegeModal" class="up-modal-overlay">
+        <div class="up-modal-card">
+            <div class="up-modal-header">
+                <h3>Update Administrator Privileges</h3>
+            </div>
+
+            <div class="up-admin-identity">
+                <p class="up-info-text">Name: <span id="up-display-name" class="up-info-value">---</span></p>
+                <p class="up-info-text">User ID: <span id="up-display-id" class="up-info-value">---</span></p>
+            </div>
+
+            <form id="up-permissions-form" onsubmit="submitPrivilegeUpdate(event)">
+                <input type="hidden" id="up-hidden-id" name="target_user_id">
+
+                <label class="section-label" style="font-size: 0.7rem; color: #94a3b8; font-weight: 800; text-transform: uppercase;">Administrative Privileges</label>
+                
+                <div class="up-permissions-grid">
+                    <label class="up-check-item">
+                        <input type="checkbox" name="up_perm_manage_report">
+                        <span class="up-check-label">Manage Reports</span>
+                    </label>
+
+                    <label class="up-check-item">
+                        <input type="checkbox" name="up_perm_assign_task">
+                        <span class="up-check-label">Assign Tasks</span>
+                    </label>
+
+                    <label class="up-check-item">
+                        <input type="checkbox" name="up_perm_share_link">
+                        <span class="up-check-label">Share Link</span>
+                    </label>
+
+                    <label class="up-check-item">
+                        <input type="checkbox" name="up_perm_can_manage_admin">
+                        <span class="up-check-label">Manage Admin</span>
+                    </label>
+
+                    <label class="up-check-item">
+                        <input type="checkbox" name="up_perm_create_admin">
+                        <span class="up-check-label">Create Co-Admins</span>
+                    </label>
+
+                    <label class="up-check-item">
+                        <input type="checkbox" name="up_perm_suspend_officer">
+                        <span class="up-check-label">Suspend Officers</span>
+                    </label>
+
+                    <label class="up-check-item">
+                        <input type="checkbox" name="up_perm_approve_officer">
+                        <span class="up-check-label">Approve Officers</span>
+                    </label>
+                </div>
+
+                <div class="up-modal-footer">
+                    <button type="button" class="up-btn-cancel" onclick="closeUpdateModal()">Cancel</button>
+                    <button type="submit" class="up-btn-save">Update Privileges</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="statsDashboardOverlay" class="modal-overlay" style="display: none;">
+    <div id="user-statistics-container" class="card shadow dashboard-main-card">
+        <div class="m-officer-profile">
+            <div class="m-avatar-wrapper">
+                <div id="m-officer-avatar" class="m-avatar-neon">--</div>
+                <div class="m-status-dot active"></div>
+            </div>
+            <div class="m-profile-details">
+                <h4 id="m-officer-name" class="m-name-display">Loading...</h4>
+                <div class="m-meta-row">
+                    <span id="m-officer-id" class="m-id-chip">#FO-000000</span>
+                    <span id="m-officer-status" class="m-status-tag">Active</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card blue-accent">
+                <div class="stat-card-header">
+                    <i class="fas fa-tasks stat-icon"></i>
+                    <h6 class="stat-label">Pending Tasks</h6>
+                </div>
+                <span id="pending-tasks-count" class="stat-value">0</span>
+                <span class="stat-sub">Pending assigned tasks</span>
+            </div>
+
+            <div class="stat-card cyan-accent">
+                <div class="stat-card-header">
+                    <i class="fas fa-tasks stat-icon"></i>
+                    <h6 class="stat-label">Ongoing Tasks</h6>
+                </div>
+                <span id="ongoing-tasks-count" class="stat-value">0</span>
+                <span class="stat-sub">Currently active reports</span>
+            </div>
+
+            <div class="stat-card purple-accent">
+                <div class="stat-card-header">
+                    <i class="fas fa-check-circle stat-icon"></i>
+                    <h6 class="stat-label">Resolved Tasks</h6>
+                </div>
+                <span id="resolved-tasks-count" class="stat-value">0</span>
+                <span class="stat-sub">Completed hazard fixes</span>
+            </div>
+        </div>
+
+        <div class="dash-footer-action" style="flex-direction: column; gap: 10px;">
+            <button id="suspend-officer-btn" class="btn-suspend-accent">
+                <i class="fas fa-user-slash"></i> Suspend Officer
+            </button>
+            
+            <a onClick="closeStats()" class="btn-home-accent">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchTab(evt, tabName) {
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    function copyLink() {
+        const linkText = document.getElementById('reg-link').innerText;
+        const icon = document.getElementById('copy-icon');
+        navigator.clipboard.writeText(linkText).then(() => {
+            icon.classList.replace('fa-copy', 'fa-check');
+            setTimeout(() => icon.classList.replace('fa-check', 'fa-copy'), 2000);
+        });
+    }
+
+    function printInvite() {
+        window.print();
+    }
+function loadTeamTable() {
+    fetch('/get_brgy_admins')
+        .then(res => res.json())
+        .then(admins => {
+            const tbody = document.querySelector('.admin-table tbody');
+            if (!tbody) return;
+            tbody.innerHTML = ''; 
+
+            admins.forEach(admin => {
+
+                const fInitial = admin.first_name ? admin.first_name[0] : '';
+                const lInitial = admin.last_name ? admin.last_name[0] : '';
+                let initials = (fInitial + lInitial).toUpperCase();
+                
+                if (!initials) initials = "??";
+            
+                const displayName = (admin.first_name || admin.last_name) 
+                                    ? `${admin.first_name} ${admin.last_name}` 
+                                    : "Unnamed Admin";
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar">${initials}</div>
+                                <span>${displayName}</span>
+                            </div>
+                        </td>
+                        <td><span class="badge">${admin.admin_level || 'Co Admin'}</span></td>
+                        
+                        <td><button class="btn-action" onclick="manage('${admin.user_id}')">Action</button></td>
+                    </tr>
+                `;
+            });
+        })
+        .catch(err => console.error("Error loading table:", err));
+}
+
+document.addEventListener('DOMContentLoaded', loadTeamTable);
+function openAddAdminModal() {
+    document.getElementById('addAdminModal').classList.add('active');
+}
+
+function closeAddAdminModal() {
+    document.getElementById('addAdminModal').classList.remove('active');
+    form.reset()
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('addAdminModal');
+    if (event.target == modal) {
+        closeAddAdminModal();
+    }
+}
+
+function submitNewAdmin(event) {
+    event.preventDefault();
+    const form = event.target;
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.innerText = 'Processing...';
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => {
+        data[cb.name] = cb.checked;
+    });
+
+    fetch('/create/co_barangay_account', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(result => {
+        if(result.success) {
+            alert(result.message); 
+            closeAddAdminModal(); 
+            loadTeamTable(); 
+        } else {
+            alert("Error: " + result.message);
+        }
+        submitBtn.disabled = false;
+        submitBtn.innerText = (document.getElementById('creation_mode').value === 'invite') ? 'Send Invitation' : 'Generate Account';
+    })
+    .catch(err => {
+        console.error("Fetch Error:", err);
+        alert("Failed to connect to server.");
+        submitBtn.disabled = false;
+        submitBtn.innerText = (document.getElementById('creation_mode').value === 'invite') ? 'Send Invitation' : 'Generate Account';
+    });
+}
+function setModalMode(mode, event) {
+    const manualFields = document.getElementById('manual-fields');
+    const modeInput = document.getElementById('creation_mode');
+    const note = document.getElementById('mode-note');
+    const btn = document.getElementById('submit-btn');
+    const manualInputs = document.querySelectorAll('.manual-input');
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    if (event && event.target) {
+        event.target.classList.add('active');
+    }
+
+    if (mode === 'invite') {
+        manualFields.style.display = 'none';
+        modeInput.value = 'invite';
+        note.innerText = "We'll send an invite link. The user will set their own name and password.";
+        btn.innerText = "Send Invitation";
+        manualInputs.forEach(input => input.required = false);
+    } else {
+        manualFields.style.display = 'block';
+        modeInput.value = 'manual';
+        note.innerText = "A temporary password will be sent to this email.";
+        btn.innerText = "Generate Account";
+        manualInputs.forEach(input => input.required = true);
+    }
+}
+
+function manage(userId) {
+    const modal = document.getElementById('updatePrivilegeModal');
+    const nameText = document.getElementById('up-display-name');
+    const idText = document.getElementById('up-display-id');
+    const hiddenId = document.getElementById('up-hidden-id');
+
+    modal.style.display = 'flex';
+    nameText.textContent = "Loading...";
+
+    fetch(`/get_admin_details/${userId}`)
+        .then(res => res.json())
+        .then(response => {
+            if (response.data) {
+                const admin = response.data;
+                const user = admin.users_info;
+
+                nameText.textContent = user ? `${user.first_name} ${user.last_name}` : "Unknown Admin";
+                idText.textContent = admin.user_id;
+                hiddenId.value = admin.user_id;
+
+                const permissionMap = {
+                    "can_manage_report": "up_perm_manage_report",
+                    "can_assign_task": "up_perm_assign_task",
+                    "can_share_registration_link": "up_perm_share_link",
+                    "can_manage_admin": "up_perm_can_manage_admin",
+                    "can_create_co_admin": "up_perm_create_admin",
+                    "can_suspend": "up_perm_suspend_officer",
+                    "can_approve_field_officer": "up_perm_approve_officer"
+                };
+
+                Object.keys(permissionMap).forEach(dbColumn => {
+                    const htmlInputName = permissionMap[dbColumn];
+                    const checkbox = document.querySelector(`input[name="${htmlInputName}"]`);
+                    
+                    if (checkbox) {
+                        checkbox.checked = admin[dbColumn] === true;
+                    }
+                });
+            }
+        })
+        .catch(err => {
+            console.error("Error:", err);
+            nameText.textContent = "Error loading data";
+        });
+}
+
+function closeUpdateModal() {
+    document.getElementById('updatePrivilegeModal').style.display = 'none';
+}
+
+async function submitPrivilegeUpdate(event) {
+    event.preventDefault();
+
+    const userId = document.getElementById('up-hidden-id').value;
+    const form = document.getElementById('up-permissions-form');
+    const submitBtn = form.querySelector('.up-btn-save');
+
+    const payload = {
+        user_id: userId,
+        can_manage_report: form.elements['up_perm_manage_report'].checked,
+        can_assign_task: form.elements['up_perm_assign_task'].checked,
+        can_share_registration_link: form.elements['up_perm_share_link'].checked,
+        can_manage_admin: form.elements['up_perm_can_manage_admin'].checked,
+        can_create_co_admin: form.elements['up_perm_create_admin'].checked,
+        can_suspend: form.elements['up_perm_suspend_officer'].checked,
+        can_approve_field_officer: form.elements['up_perm_approve_officer'].checked
+    };
+
+    submitBtn.textContent = "Updating...";
+    submitBtn.disabled = true;
+
+    try {
+        const response = await fetch('/update_admin_privileges', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            closeUpdateModal();
+            if (typeof loadTeamTable === "function") loadTeamTable();
+        } else {
+            alert("Error: " + result.message);
+        }
+    } catch (error) {
+        console.error("Update failed:", error);
+        alert("System error occurred.");
+    } finally {
+        submitBtn.textContent = "Update Privileges";
+        submitBtn.disabled = false;
+    }
+}
+
+function getInitials(name) {
+    if (!name) return "??";
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return parts[0][0].toUpperCase();
+}
+
+async function loadPendingOfficers() {
+    try {
+        const response = await fetch('/api/pending-officers');
+        const officers = await response.json();
+        
+        const tbody = document.querySelector('.approve-officer-table tbody');
+        tbody.innerHTML = ''; // Clear existing rows
+
+        if (officers.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 20px; color: rgba(0,0,0,0.4);">No pending officers to approve.</td></tr>`;
+            return;
+        }
+
+        officers.forEach(officer => {
+            const initials = getInitials(officer.name);
+            const shortId = officer.user_id.substring(0, 12);
+
+            const row = `
+                <tr>
+                    <td><span class="id-badge">${shortId}</span></td>
+                    <td>
+                        <div class="user-cell">
+                            <div class="avatar">${initials}</div>
+                            <span>${officer.name}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="invited-by-tag">
+                            <span class="admin-name">${officer.invited_by_name}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-group">
+                            <button class="btn-action approve" onclick="approveFO('${officer.user_id}')">Approve</button>
+                            <button class="btn-action reject" onclick="rejectFO('${officer.user_id}')">Reject</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML('beforeend', row);
+        });
+    } catch (error) {
+        console.error("Error loading officers:", error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadPendingOfficers();
+    loadAllOfficers();
+});
+
+async function approveFO(userId) {
+    const encodedId = encodeURIComponent(userId.trim());
+
+    if (!confirm("Are you sure you want to approve this officer?")) return;
+    const response = await fetch(`/api/approve-officer/${encodedId}`, { method: 'POST' });
+    if (response.ok) {
+        loadPendingOfficers();
+    } else {
+        alert("Failed to approve officer.");
+    }
+}
+
+async function rejectFO(userId) {
+    const encodedId = encodeURIComponent(userId.trim());
+    if (!confirm("Are you sure you want to reject this officer?")) return;
+    const response = await fetch(`/api/reject-officer/${encodedId}`, { method: 'POST' });
+    if (response.ok) {
+        loadPendingOfficers();
+    } else {
+        alert("Failed to reject officer.");
+    }
+}
+
+async function loadAllOfficers() {
+    try {
+        const response = await fetch('/api/approved-officers');
+        const officers = await response.json();
+        
+        const tbody = document.querySelector('.officer-table tbody');
+        tbody.innerHTML = ''; 
+
+        if (officers.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 20px;">No active officers found.</td></tr>`;
+            return;
+        }
+
+        officers.forEach(officer => {
+            const initials = getInitials(officer.name);
+            const shortId = officer.user_id.substring(0, 12);
+
+            const row = `
+                <tr>
+                    <td><span class="id-badge">${shortId}</span></td>
+                    <td>
+                        <div class="user-cell">
+                            <div class="avatar">${initials}</div>
+                            <span>${officer.name}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge ">${officer.status}</span>
+                    </td>
+                    <td>
+                        <div class="action-group">
+                            <button class="btn-action edit" 
+                                onclick="manageOfficer({
+                                    user_id: '${shortId}', 
+                                    name: '${officer.name}', 
+                                    status: '${officer.status}',
+                                    initials: '${initials}'
+                                })">
+                                Manage
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML('beforeend', row);
+        });
+    } catch (error) {
+        console.error("Error loading active officers:", error);
+    }
+}
+
+let currentManagingId = null;
+async function manageOfficer(officer) {
+    currentManagingId = officer.user_id;
+    const suspendBtn = document.getElementById('suspend-officer-btn');
+
+    if (officer.status === 'Suspended') {
+        suspendBtn.innerHTML = `<i class="fas fa-user-check"></i> Activate Officer`;
+        suspendBtn.className = 'btn-activate-accent'; 
+        suspendBtn.onclick = activateOfficer; 
+    } else {
+        suspendBtn.innerHTML = `<i class="fas fa-user-slash"></i> Suspend Officer`;
+        suspendBtn.className = 'btn-suspend-accent';
+        suspendBtn.onclick = suspendOfficer;
+    }
+
+    document.getElementById('statsDashboardOverlay').style.display = 'flex';
+    document.getElementById('m-officer-name').innerText = officer.name;
+    document.getElementById('m-officer-id').innerText = officer.user_id;
+    document.getElementById('m-officer-status').innerText = officer.status;
+    document.getElementById('m-officer-avatar').innerText = getInitials(officer.name);
+
+    document.getElementById('ongoing-tasks-count').innerText = "--";
+    document.getElementById('resolved-tasks-count').innerText = "--";
+
+    try {
+        const response = await fetch(`/api/officer-stats/${encodeURIComponent(officer.user_id)}`);
+        const data = await response.json();
+        document.getElementById('resolved-tasks-count').innerText = data.resolved || 0;
+        document.getElementById('ongoing-tasks-count').innerText = data.ongoing || 0;
+        document.getElementById('pending-tasks-count').innerText = data.pending || 0;
+    } catch (error) {
+        console.error(error);
+        document.getElementById('ongoing-tasks-count').innerText = "0";
+        document.getElementById('resolved-tasks-count').innerText = "0";
+        document.getElementById('pending-tasks-count').innerText = "0";
+    }
+}
+
+async function activateOfficer() {
+    const user_to_activate = encodeURIComponent(currentManagingId.trim());
+    
+    if (!currentManagingId) {
+        alert("Error: No officer selected to suspend.");
+        return;
+    }
+
+    if (!confirm("Are you sure?")) return;
+
+    const url = `/api/activate-officer/${user_to_activate}`;
+    console.log("Sending POST to:", url);
+
+    const response = await fetch(url, { method: 'POST' });
+    
+    if (response.ok) {
+        closeStats();
+        loadAllOfficers();
+    } else {
+        console.error("Failed to suspend. Status:", response.status);
+    }
+}
+async function suspendOfficer() {
+    const user_to_suspend = encodeURIComponent(currentManagingId.trim());
+    
+    if (!currentManagingId) {
+        alert("Error: No officer selected to suspend.");
+        return;
+    }
+
+    if (!confirm("Are you sure?")) return;
+
+    const url = `/api/suspend-officer/${user_to_suspend}`;
+    console.log("Sending POST to:", url);
+
+    const response = await fetch(url, { method: 'POST' });
+    
+    if (response.ok) {
+        closeStats();
+        loadAllOfficers();
+    } else {
+        console.error("Failed to suspend. Status:", response.status);
+    }
+}
+
+function closeStats() {
+    document.getElementById('statsDashboardOverlay').style.display = 'none';
+}
+
+
+</script>
+{% endblock %}

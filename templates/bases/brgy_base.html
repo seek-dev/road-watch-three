@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}RoadWatch Admin Portal{% endblock %}</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --sidebar-width: 120px; 
+            --purple-main: #1d1d2f;
+            --purple-light: #606060;
+            --bg-blue: #f7fafd;
+            /* CHANGE THIS TO ADJUST HEIGHT */
+            --header-height: 80px; 
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            height: 100%; width: 100%;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-blue);
+            overflow: hidden;
+        }
+
+        .app-shell {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* SIDEBAR: Full Pillar */
+        .floating-sidebar {
+            width: var(--sidebar-width);
+            height: 100%;
+            background: linear-gradient(180deg, var(--purple-main) 90%, var(--purple-light) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            flex-shrink: 0;
+            z-index: 1500;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100vh;
+        }
+
+        /* HEADER: Restored Color Scheme + Height Fix */
+        #header {
+            /* This locks the height */
+            height: var(--header-height);
+            min-height: var(--header-height); 
+            max-height: var(--header-height);
+            
+            /* Your original gradient */
+            background: linear-gradient(90deg, #9a9e9e 80%, #f0fdfa 100%, #b9b9b9 100%);
+            
+            display: flex;
+            justify-content: flex-end; 
+            align-items: center;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 1100;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto; /* Allows content to scroll independently */
+            position: relative;
+        }
+
+        /* User Info Styling */
+        #user-info-container { display: flex; align-items: center; gap: 15px; }
+        #text-container { text-align: right; }
+        #user-name { margin: 0; font-size: 1.1rem; color: #1e1b4b; font-weight: 700; }
+        #brgy-position { margin: 0; font-size: 0.85rem; color: #4f46e5; font-weight: 600; }
+        
+        #profile-avatar, #brgy-admin-logo {
+            height: 50px;
+            width: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-container { width: 100px; height: 100px; margin-bottom: 20px; cursor: pointer; }
+        .sidebar-item {
+            font-size: 24px; color: #fff; cursor: pointer;
+            width: 60px; height: 60px; display: flex;
+            align-items: center; justify-content: center;
+            border-radius: 12px; transition: all 0.2s ease;
+        }
+        /* --- SIDEBAR HOVER & TOOLTIP LOGIC --- */
+.sidebar-item {
+    font-size: 24px; 
+    color: rgba(255, 255, 255, 0.7); /* Slightly dimmed by default */
+    cursor: pointer;
+    width: 60px; 
+    height: 60px; 
+    display: flex;
+    align-items: center; 
+    justify-content: center;
+    border-radius: 12px; 
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* Smooth springy motion */
+    position: relative; /* Required for tooltips */
+    margin-bottom: 8px;
+}
+
+/* 1. Icon & Background Change on Hover */
+.sidebar-item:hover { 
+    background: rgba(255, 255, 255, 0.15); 
+    color: #fff;
+    transform: translateX(5px) scale(1.05); /* Slide right slightly + Grow */
+}
+
+/* 2. Tooltip Creation (The Bubble) */
+.sidebar-item::after {
+    content: attr(data-tooltip); /* Pulls text from the HTML attribute */
+    position: absolute;
+    left: 90px; /* Distance from sidebar */
+    background: #1e293b; /* Dark slate background */
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Bounce effect */
+    pointer-events: none; /* Don't block mouse */
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    z-index: 2000;
+}
+
+/* 3. Tooltip Arrow */
+.sidebar-item::before {
+    content: '';
+    position: absolute;
+    left: 80px;
+    border: 6px solid transparent;
+    border-right-color: #1e293b;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+/* 4. Show Tooltip on Hover */
+.sidebar-item:hover::after,
+.sidebar-item:hover::before {
+    opacity: 1;
+    visibility: visible;
+    left: 75px; /* Slide into position */
+}
+
+.sidebar-item:hover::before {
+    left: 65px; /* Slide arrow into position */
+}
+
+
+#notification-container{
+    background-color: #0b57d0;
+    display: none;
+    position: fixed;
+    /* Positions it near the profile button in the sidebar */
+    left: 80px;
+	top:100px; 
+    z-index: 2000;
+    width: 650px;
+    background: #e9eef6; 
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    text-align: center;
+    border: none;
+    min-height: 200px;
+    max-height: 400px;
+    overflow: auto;
+    color: black;
+}
+
+#notification-container.show {
+    display: block; /* Shown when toggled */
+}
+.individual-notifications {
+    display: flex;
+    align-items: center; 
+    background-color: #cccccc; 
+    padding: 12px 15px; /* Slightly more padding for a better look */
+    border-radius: 8px;
+    margin-bottom: 10px;
+    gap: 15px;
+    width: 600px;      /* Added 'px' - unit is required */
+    box-sizing: border-box; /* Ensures padding doesn't break the width */
+}
+
+.notif-avatar {
+    width: 55px;  /* Match image scale */
+    height: 55px;
+    flex-shrink: 0; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notif-avatar img {
+    width: 100%; /* Let the icon fill the blue box */
+    height: 100%;
+    object-fit: contain;
+}
+
+.notif-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px; /* Spacing between badge and text */
+    overflow: hidden;
+    width: 100%;
+}
+
+.badge-hazard {
+    background-color: #1a7a2a; /* Green pill */
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 12px;
+    border-radius: 20px;
+    width: fit-content; /* Only as wide as the text 'Hazard' */
+    text-transform: capitalize;
+}
+
+.notif-text {
+    margin: 0;
+    font-size: 13.5px;
+    color: #000;
+    font-weight: 500;
+    white-space: nowrap; 
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.2px; /* Closer to the font style in image */
+}
+
+
+.notif-avatar img {
+    width: 80%;
+    height: 80%;
+}
+
+.individual-notifications.unread-bold .notif-text {
+    font-weight: 800; /* Extra bold */
+    color: #000;      /* Darker text */
+}
+
+.individual-notifications.unread-bold {
+    background-color: #f0f7ff; /* Slight blue tint to indicate "new" */
+    border-left: 4px solid #a435cc; /* Visual accent */
+}
+
+/* Modal Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px); /* Modern blur effect */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000; /* Ensure it stays above everything */
+}
+
+/* Modal Card */
+.notif-modal-card {
+    background: white;
+    width: 90%;
+    max-width: 450px;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    overflow: hidden;
+    border: 1px solid #eee;
+}
+
+.notif-modal-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+}
+
+.header-left h3 {
+    margin: 5px 0 0 0;
+    font-size: 1.2rem;
+    color: #000000;
+}
+
+.notif-modal-body {
+    padding: 25px 20px;
+    min-height: 100px;
+}
+
+#full-notif-message {
+    color: #555;
+    line-height: 1.6;
+    font-size: 1rem;
+    margin: 0;
+}
+
+.notif-modal-footer {
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #eee;
+}
+
+.notif-timestamp {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+/* Close Buttons */
+.modal-close-icon {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #aaa;
+}
+
+.btn-modal-close {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* Animation */
+.animated-pop-in {
+    animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.notification-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #444746;
+    cursor: pointer;
+    line-height: 1;
+}
+
+
+@keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.profile-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+}
+
+.profile-modal-content {
+    position: relative;
+    background-color: #1a1a1a;
+    margin: 5% auto;
+    padding: 0;
+    width: 90%;
+    max-width: 450px;
+    border-radius: 20px;
+    color: #fff;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.profile-close {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    font-size: 28px;
+    color: #aaa;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.profile-email-header {
+    background: #333;
+    padding: 15px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #bbb;
+}
+
+.profile-pic-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 30px auto 15px;
+}
+
+.profile-pic-wrapper {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #3b82f6;
+}
+
+.profile-pic-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.btn-edit-pic {
+    position: absolute;
+    bottom: 0;
+    right: 5px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+}
+
+.profile-greeting {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.edit-profile-modal {
+    display: block;
+    margin: 0 auto 30px;
+    padding: 10px 25px;
+    background: #333;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.name-edit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    padding: 20px;
+}
+
+.input-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.input-box label {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 5px;
+}
+
+.input-box input {
+    background: #222;
+    border: 1px solid #444;
+    padding: 10px;
+    color: #fff;
+    border-radius: 5px;
+}
+
+.edit-button-group {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 20px;
+}
+
+.btn-save-names {
+    flex: 2;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-cancel-names {
+    flex: 1;
+    background: #444;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-refresh-single {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto;
+}
+
+.profile-modal-footer {
+    padding: 20px;
+    border-top: 1px solid #333;
+    text-align: center;
+}
+
+.btn-signout {
+    color: #ff4d4d;
+    text-decoration: none;
+    font-weight: bold;
+}
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="floating-sidebar">
+            <div class="sidebar-middle-group">
+                <div class="logo-container" onclick="window.location.href='{{ url_for('admin_dashboard') }}'">
+                    <img src="/static/assets/cctv.png" style="width: 100%; height: 100%; object-fit: contain;" alt="Logo">
+                </div>
+                <div class="sidebar-item" onclick="window.location.href='{{ url_for('brgy_team_management') }}'" data-tooltip="Team Management"><i class="fa-solid fa-users-rectangle"></i></div>
+                <div class="sidebar-item" onclick="window.location.href='{{ url_for('brgy_admin_analytics') }}'" data-tooltip="Analytics"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="sidebar-item" id="notificationsNavBtn" data-tooltip="Notifications"><i class="fa-solid fa-bell"></i></div>
+                <div class="sidebar-item" data-tooltip="System Settings"><i class="fa-solid fa-gear"></i></div>
+                <div class="sidebar-item" id="profile-sidebar" data-tooltip="Profile"><i class="fa-solid fa-circle-user"></i></div>
+
+            </div>
+        </aside>
+        <div id="profileModal" class="profile-modal">
+        <button id="profileModalClose" class="profile-close">×</button>
+
+        <div class="profile-modal-content">
+            <div class="profile-email-header">user@example.com</div>
+            
+            <div class="profile-pic-container">
+                <div class="profile-pic-wrapper">
+                    <img src="/static/assets/profile-icon.png" id="modalProfilePic" alt="Profile Picture">
+                </div>
+                <button class="btn-edit-pic" title="Change Photo">
+                    <i class="fas fa-camera"></i>
+                </button>
+            </div>
+
+            <div id="profile-view-section">
+                <h2 class="profile-greeting">Hi, <span id="display-fname"></span>!</h2>
+                <button class="edit-profile-modal" onclick="toggleProfileEdit(true)">Edit Profile</button>
+            </div>
+
+            <div id="profile-edit-section" style="display: none;">
+                <div class="name-edit-grid">
+                    <div class="input-box">
+                        <label>First Name</label>
+                        <input type="text" id="input-fname">
+                    </div>
+                    <div class="input-box">
+                        <label>Middle Name</label>
+                        <input type="text" id="input-mname" >
+                    </div>
+                    <div class="input-box">
+                        <label>Last Name</label>
+                        <input type="text" id="input-lname">
+                    </div>
+                    <div class="input-box">
+                        <label>Suffix</label>
+                        <input type="text" id="input-suffix" placeholder="Jr., III, etc.">
+                    </div>
+                </div>
+                <div class="edit-button-group">
+                    <button class="btn-save-names" onclick="saveProfileNames()">Save Changes</button>
+                    <button class="btn-cancel-names" onclick="toggleProfileEdit(false)">Cancel</button>
+                </div>
+            </div>
+            <div id="profile-update-success" style="display: none; text-align: center; padding: 20px;">
+                <div style="color: #28a745; font-size: 3rem; margin-bottom: 10px;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 style="margin-bottom: 5px;">Profile Updated!</h3>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 20px;">
+                    Changes have been saved to your account.
+                </p>
+                <button onclick="refreshPage()" class="btn-refresh-single">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout & Refresh Profile</span>
+                </button>
+            </div>
+
+            <div id="profileModalBody" class="profile-info-display"></div>
+            <div class="profile-modal-footer"><a href="/logout" class="btn-signout">Sign out</a></div>
+        </div>
+    </div>
+
+        <div class="main-container">
+            <header id="header">
+                <div id="user-info-container">
+                    <div id="text-container">
+                         <h2 id="user-name">{{ session['profile_info']['first_name'] + ' ' + session['profile_info']['last_name'] if session.get('profile_info') else 'User' }}</h2>
+                        <p id="brgy-position">{{ session['admin_level'] if session.get('admin_level') else 'User' }}</p>
+                    </div>
+                    <img id="profile-avatar" src="/static/assets/profile-icon.png" alt="Profile"> 
+                    <img id="brgy-admin-logo" src="https://via.placeholder.com/50" alt="Barangay Logo">
+                </div>
+            </header>
+
+            <main class="content-area">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <div class="notification-modal" id="notification-container">
+         <button id="notificationModalClose" class="notification-close">×</button>
+        <h3>NOTIFICATIONS</h3>
+        <hr>
+        <div id="actual-notifications-container">
+              
+        </div>
+    </div>
+    <div id="notif-full-modal" class="modal-overlay" style="display:none;">
+        <div class="notif-modal-card animated-pop-in">
+            <div class="notif-modal-header">
+                <div class="header-left">
+                    <span id="full-notif-badge" class="badge-hazard">Hazard</span>
+                    <h3 id="full-notif-title">Notification Detail</h3>
+                </div>
+                <button class="modal-close-icon" onclick="closeFullNotification()">&times;</button>
+            </div>
+            
+            <div class="notif-modal-body">
+                <p id="full-notif-message"></p>
+            </div>
+
+            <div class="notif-modal-footer">
+                <span id="full-notif-time" class="notif-timestamp"></span>
+                <button class="btn-modal-close" onclick="closeFullNotification()">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Brgy Logo Loader
+        fetch('/api/get-brgy-logo')
+        .then(response => response.json())
+        .then(data => {
+            const logoImg = document.getElementById('brgy-admin-logo');
+            if (logoImg && data.logo_url) {
+                logoImg.src = data.logo_url;
+            }
+        });
+        document.getElementById('notificationsNavBtn').onclick = (e) => {
+            e.preventDefault();
+
+            // Change 'notification-modal' to 'notification-container'
+            const notificationModal = document.getElementById('notification-container');
+
+            if (notificationModal) {
+                notificationModal.classList.toggle('show');
+            }
+        };
+
+        
+let displayedNotifIds = new Set();
+
+window.openFullNotification = function(notifData) {
+    const modal = document.getElementById('notif-full-modal');
+    if (!modal) return;
+
+    // 1. Update Badge and Type
+    const badge = document.getElementById('full-notif-badge');
+    if (badge) badge.innerText = notifData.type || "Notification";
+    
+    // 2. Set Message Content
+    const messageEl = document.getElementById('full-notif-message');
+    if (messageEl) messageEl.innerHTML = notifData.message;
+    
+    // 3. Set formatted Timestamp (Philippines locale)
+    const timeEl = document.getElementById('full-notif-time');
+    if (timeEl && notifData.created_at) {
+        const date = new Date(notifData.created_at);
+        timeEl.innerText = date.toLocaleString('en-PH', { 
+            month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+        });
+    }
+
+    // 4. Show Modal
+    modal.style.display = 'flex';
+
+    // 5. Remove bold class visually when opened
+    const clickedElement = document.querySelector(`.individual-notifications[data-id="${notifData.id}"]`);
+    if (clickedElement) {
+        clickedElement.classList.remove('unread-bold');
+    }
+
+    fetch(`/api/notification/mark_read/${notifData.id}`, { method: 'POST' });
+};
+
+window.closeFullNotification = function() {
+    const modal = document.getElementById('notif-full-modal');
+    if (modal) modal.style.display = 'none';
+};
+
+/**
+ * 3. NOTIFICATION POLLING LOGIC
+ */
+async function autoUpdateNotifications() {
+    try {
+        const response = await fetch('/api/get_latest_notifications');
+        const notifications = await response.json();
+        
+        const container = document.getElementById('actual-notifications-container');
+        if (!container) return;
+
+        notifications.forEach(notif => {
+            if (!displayedNotifIds.has(notif.id)) {
+                
+                // Remove placeholder message if it's the first notification
+                const emptyMsg = container.querySelector('.no-notifs-msg');
+                if (emptyMsg) emptyMsg.remove();
+
+                // Check if is_read is false to apply bold styling
+                const unreadClass = notif.is_read === false ? "unread-bold" : "";
+                
+                // Stringify the whole object for the modal function
+                const safeNotifData = JSON.stringify(notif).replace(/'/g, "\\'");
+
+                const html = `
+                    <div class="individual-notifications animated-fade-in ${unreadClass}" 
+                         data-id="${notif.id}" 
+                         onclick='openFullNotification(${safeNotifData})'
+                         style="cursor: pointer;">
+                        <div class="notif-avatar">
+                            <img src="/static/assets/notification-icon.png">
+                        </div>
+                        <div class="notif-content">
+                            <span class="badge-hazard">${notif.type}</span>
+                            <p class="notif-text">${notif.message}</p>
+                        </div>
+                    </div>
+                `;
+
+                container.insertAdjacentHTML('afterbegin', html);
+                displayedNotifIds.add(notif.id);
+
+                // Add red dot indicator to the bell icon
+                const bellIcon = document.getElementById('notificationsNavBtn');
+                if (bellIcon) bellIcon.style.borderTop = "";
+            }
+        });
+    } catch (err) {
+        console.error("Polling failed:", err);
+    }
+}
+
+/**
+ * 4. INITIALIZATION
+ */
+document.addEventListener('DOMContentLoaded', () => {
+    // Collect notifications already rendered by the server (Jinja)
+    const existing = document.querySelectorAll('.individual-notifications');
+    existing.forEach(el => {
+        const id = el.getAttribute('data-id');
+        if (id) {
+            displayedNotifIds.add(parseInt(id));
+            el.style.cursor = "pointer";
+            
+        }
+    });
+
+    // Start polling every 10 seconds
+    setInterval(autoUpdateNotifications, 10000); 
+});
+const notificationModal = document.getElementById('notification-container');
+
+document.getElementById('notificationModalClose').onclick = () => notificationModal.classList.remove('show');
+
+
+const profileSidebar = document.getElementById('profile-sidebar');
+const profileModal = document.getElementById('profileModal');
+const profileModalClose = document.getElementById('profileModalClose');
+
+profileSidebar.onclick = () => {
+    profileModal.style.display = 'block';
+    loadProfileData();
+};
+
+profileModalClose.onclick = () => {
+    profileModal.style.display = 'none';
+    toggleProfileEdit(false);
+};
+
+function toggleProfileEdit(isEditing) {
+    document.getElementById('profile-view-section').style.display = isEditing ? 'none' : 'block';
+    document.getElementById('profile-edit-section').style.display = isEditing ? 'block' : 'none';
+    document.getElementById('profile-update-success').style.display = 'none';
+}
+
+async function loadProfileData() {
+    try {
+        const response = await fetch('/get_user_profile');
+        const data = await response.json();
+        
+        document.querySelector('.profile-email-header').innerText = data.email || '';
+        document.getElementById('display-fname').innerText = data.first_name || '';
+        document.getElementById('input-fname').value = data.first_name || '';
+        document.getElementById('input-mname').value = data.middle_name || '';
+        document.getElementById('input-lname').value = data.last_name || '';
+        document.getElementById('input-suffix').value = data.suffix || '';
+        
+        if (data.profile_pic) {
+            document.getElementById('modalProfilePic').src = data.profile_pic;
+        }
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+async function saveProfileNames() {
+    const payload = {
+        first_name: document.getElementById('input-fname').value,
+        middle_name: document.getElementById('input-mname').value,
+        last_name: document.getElementById('input-lname').value,
+        suffix: document.getElementById('input-suffix').value
+    };
+
+    try {
+        const response = await fetch('/update_profile_names', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        const result = await response.json();
+        if (result.status === 'success') {
+            document.getElementById('profile-edit-section').style.display = 'none';
+            document.getElementById('profile-update-success').style.display = 'block';
+        }
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+function refreshPage() {
+    window.location.href = '/logout';
+}
+
+window.onclick = (event) => {
+    if (event.target == profileModal) {
+        profileModal.style.display = 'none';
+        toggleProfileEdit(false);
+    }
+};
+
+
+
+    </script>
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

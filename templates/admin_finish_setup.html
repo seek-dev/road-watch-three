@@ -1,0 +1,95 @@
+{% extends "bases/base_city_admin.html" %}
+
+{% block title %}Hazard Report{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}"/>
+{% endblock %}
+
+{% block header_content %}
+    <p class="mb-0">Report road hazards and traffic incidents in your area</p>
+{% endblock %}
+
+{% block body %}
+
+
+<div class="row justify-content-center" id = "index-body" >
+    <div class="form-container">
+        <h2>Finish Setup</h2>
+        <p class="sub-description">Finish Setup by completing your profile information</p>
+
+        
+        <form method="POST" class="register-form" action="{{ url_for('admin_finish_setup') }}">
+           <div class="row-for-sign-up">
+                <div class="form-group name-field">
+                    <input type="text" id="lastName" name="lastName" class="form-control" placeholder="Last Name" required>
+                </div>
+                <div class="form-group name-field">
+                    <input type="text" id="firstName" name="firstName" class="form-control" placeholder="First Name" required>
+                </div>
+            </div>
+            <div class="row-for-sign-up">
+                <div class="form-group middle-field">
+                    <input type="text" id="middleName" name="middleName" class="form-control" placeholder="Middle Name" required>
+                </div>
+                <div class="form-group suffix-field">
+                    <input type="text" id="suffix" name="suffix" class="form-control" placeholder="Suffix">
+                </div>
+            </div>
+            <div class="form-group">
+                <input type="email" id="email" name="email" class="form-control" placeholder="Email Address" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" name="password" class="form-control" placeholder="Password" required >
+            </div>
+            <div class="custom-control custom-checkbox mb-3" id="termsCheckContainer">
+                    <input type="checkbox" class="custom-control-input" id="termsCheck" required>
+                    <label class="custom-control-label small terms-label" for="termsCheck">
+                        I agree to the <a href="#" data-toggle="modal" data-target="#termsModal" class="terms-link">Terms</a>
+                    </label>
+            </div>
+            <button type="submit" class="btn btn-login shadow-sm">Finish Setup</button>
+        </form>
+
+
+<script>
+
+document.querySelector('input[name="email"]').addEventListener('blur', function() {
+    const emailInput = this;
+    const submitBtn = document.querySelector('button[type="submit"]');
+    const email = emailInput.value;
+    
+    // Don't check if the field is empty
+    if (!email) return;
+
+    // Check email against your new Flask route
+    fetch(`/check-email?email=${encodeURIComponent(email)}`)
+        .then(response => response.json())
+        .then(data => {
+            // Remove any existing error message first
+            const existingError = document.getElementById('emailTakenError');
+            if (existingError) existingError.remove();
+
+            if (data.exists) {
+                // Email is taken: Show error and highlight red
+                emailInput.style.borderColor = "#dc3545";
+                const errorMsg = document.createElement('div');
+                errorMsg.id = 'emailTakenError';
+                errorMsg.style.color = "#dc3545";
+                errorMsg.style.fontSize = "0.8rem";
+                errorMsg.style.marginTop = "5px";
+                errorMsg.innerText = "❌ This email is already registered.";
+                emailInput.parentNode.appendChild(errorMsg);
+                
+                // Disable the register button to prevent submission
+                if (submitBtn) submitBtn.disabled = true;
+            } else {
+                // Email is available: Green highlight
+                emailInput.style.borderColor = "#28a745";
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        })
+        .catch(error => console.error('Error checking email:', error));
+});
+</script>
+{% endblock %}

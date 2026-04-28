@@ -1,0 +1,60 @@
+.brgy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.brgy-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+    text-align: center;
+    transition: 0.3s;
+    cursor: pointer;
+    border: 1px solid #eee;
+}
+
+.brgy-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+}
+
+.brgy-logo-wrapper img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.district-badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    background: #e9ecef;
+    padding: 3px 8px;
+    border-radius: 10px;
+    color: #6c757d;
+}
+
+.brgy-info h3 {
+    margin: 10px 0 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+.controls-container {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+#brgySearch, #districtFilter {
+    border-radius: 20px; /* Gives it a modern rounded look */
+    padding-left: 15px;
+    border: 1px solid #ced4da;
+    font-size: 0.9rem;
+}
+
+/* Optional: Add a search icon inside the input if you want to get fancy */
+#brgySearch {
+    background: url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css');
+}

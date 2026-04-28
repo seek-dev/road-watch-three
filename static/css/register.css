@@ -1,0 +1,217 @@
+#index-body {
+    padding: 60px 16px;
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-container {
+    background-color: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    padding: 50px;
+    width: 100%;
+    max-width: 560px;
+    margin: auto;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    text-align: center;
+}
+
+.row-for-sign-up {
+    display: flex;
+    gap: 10px;
+}
+
+.row-for-sign-up .name-field {
+    flex: 1;
+}
+
+.row-for-sign-up .middle-field {
+    flex: 3;
+}
+
+.row-for-sign-up .suffix-field {
+    flex: 1;
+}
+
+.form-container .form-control {
+    border-radius: 15px;
+    padding: 15px 20px;
+    height: 55px;
+    border: 1px solid #ddd;
+    margin-bottom: 25px;
+}
+
+.form-container h2 {
+    color: #924293;
+    font-family: 'Young Serif', serif;
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+}
+
+#lastName,
+#firstName,
+#middleName,
+#suffix,
+#email,
+#password {
+    background-color: transparent;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+#lastName,
+#firstName,
+#middleName,
+#suffix {
+    border-radius: 30px;
+}
+
+#email,
+#password {
+    border-radius: 100px;
+    padding-right: 50px;
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+#email {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23924293' viewBox='0 0 16 16'%3E%3Cpath d='M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z'/%3E%3C/svg%3E");
+    background-size: 18px;
+}
+
+#password {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23924293' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2'/%3E%3C/svg%3E");
+    background-size: 20px;
+}
+
+#lastName:focus,
+#firstName:focus,
+#middleName:focus,
+#suffix:focus,
+#email:focus,
+#password:focus {
+    outline: none;
+    border-color: #924293;
+    box-shadow: 0 0 15px rgba(146, 66, 147, 0.4);
+}
+
+.sub-description {
+    margin-top: -20px;
+    color: #ddd;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+}
+
+#termsCheckContainer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    margin-bottom: 30px;
+    gap: 10px;
+    margin-left: 0;
+    font-size: 18px;
+}
+
+.terms-label {
+    color: #ffffff;
+}
+
+.terms-link,
+.login-link {
+    color: #924293;
+    font-weight: 700;
+}
+
+.google-auth-btn {
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.google-icon {
+    width: 18px;
+    margin-right: 10px;
+}
+
+.btn-login {
+    background-color: #924293;
+    color: #ffffff;
+    width: 100%;
+    padding: 12px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    background-color: #7a357a;
+    transform: translateY(-2px);
+    color: #ffffff;
+}
+
+@media (max-width: 991px) {
+    #index-body {
+        padding: 44px 14px;
+    }
+
+    .form-container {
+        max-width: 640px;
+        padding: 36px 28px;
+    }
+
+    .form-container h2 {
+        font-size: 2.1rem;
+        margin-bottom: 24px;
+    }
+
+    .sub-description {
+        margin-top: -8px;
+        margin-bottom: 22px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .form-container {
+        border-radius: 22px;
+        padding: 24px 18px;
+    }
+
+    .row-for-sign-up {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .form-container .form-control {
+        height: 50px;
+        margin-bottom: 16px;
+        font-size: 0.95rem;
+    }
+
+    #email,
+    #password {
+        background-position: right 14px center;
+        background-size: 17px;
+        padding-right: 44px;
+    }
+
+    #termsCheckContainer {
+        font-size: 14px;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .btn-login,
+    .google-auth-btn {
+        min-height: 48px;
+        font-size: 0.98rem;
+    }
+}
+

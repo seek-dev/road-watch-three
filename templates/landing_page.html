@@ -1,0 +1,53 @@
+{% extends "bases/base.html" %}
+
+{% block title %}RoadWatch - Landing Page{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}"/>
+{% endblock %}
+
+{% block body %}
+<div class="landing-container">
+    <div class="hero-section">
+        <div class="container" id="text-container">
+            <div class="hero-content text-center text-white">
+                <h1 class="display-3 font-weight-bold" id="home-title">All road hazard.<br><span id="one-gateway">One gateway.</span></h1>
+                <p class="lead mb-5 hero-subtitle" id="classic-subtitle">
+                    RoadWatch is an all-in-one community gateway that captures, crowdsources, and resolves unsafe road conditions for a safer journey anywhere
+                </p> 
+               <div class="d-flex justify-content-center flex-wrap landing-btn-container">
+                    <a href="/map-view" class="btn btn-primary btn-lg mx-2 px-5 py-3 mb-3 landing-btn">View Map</a>
+                    <a href="/login" class="btn btn-light btn-lg mx-2 px-5 py-3 text-dark mb-3 landing-btn">Report Hazard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container feature-container">
+        <div class="row justify-content-center" id="main-feature-container">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="icon-circle text-primary mb-3">📍</div>
+                    <h5>Road Monitoring</h5>
+                    <p class="small text-muted">Get up-to-date information on current road conditions</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="icon-circle text-primary mb-3">⚠️</div>
+                    <h5>Incident Reporting</h5>
+                    <p class="small text-muted">Quickly report road hazards, accidents, and blocked routes.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="icon-circle text-primary mb-3">🛣️</div>
+                    <h5>Safer Route Awareness</h5>
+                    <p class="small text-muted">Plan safer trips with updated location-specific alerts.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="auto">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Citizen Dashboard Map</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/citizen_dashboard.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/citizen_dashboard_report_details.css') }}" />
+
+    <style>
+        /* --- DEDICATED CAMERA PANEL STYLES --- */
+        .camera-panel-popup {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 420px;
+            z-index: 3000;
+            padding: 20px;
+            border-radius: 20px;
+            background: #121212;
+            color: white;
+            border: 1px solid #333;
+        }
+
+        .camera-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .cam-preview-container {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        #cam-feed-internal { width: 100%; height: 100%; object-fit: cover; }
+
+        .dot-indicator {
+            position: absolute; bottom: 10px; left: 0; right: 0;
+            display: flex; justify-content: center; gap: 8px; pointer-events: none;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: 0.3s; }
+        .dot.active { background: #8c42a2; transform: scale(1.2); box-shadow: 0 0 8px #8c42a2; }
+        .dot.done { background: #00ffcc; }
+
+        .slots-row { display: flex; gap: 10px; justify-content: space-between; margin-bottom: 15px; }
+        .slot {
+            flex: 1; aspect-ratio: 4/3; background: #1a1a1a; border: 1px dashed #444;
+            border-radius: 8px; position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .slot.filled { border: 2px solid #8c42a2; border-style: solid; }
+        .slot img { width: 100%; height: 100%; object-fit: cover; }
+
+        .remove-btn {
+            position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+            background: #ff4d4d; color: white; border-radius: 50%;
+            display: none; align-items: center; justify-content: center;
+            font-size: 14px; cursor: pointer; z-index: 10; border: none;
+        }
+        .slot.filled .remove-btn { display: flex; }
+
+        .btn-capture {
+            width: 100%; padding: 12px; border-radius: 10px; border: none;
+            background: #8c42a2; color: white; font-weight: bold; font-size: 16px;
+        }
+
+        .verifying-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 4000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; text-align: center; padding: 30px;
+        }
+        .spinner-purple { width: 3.5rem; height: 3.5rem; color: #8c42a2; margin-bottom: 20px; }
+        #dedicated-camera-panel{
+            height:600px;
+            background:white;
+            color: black;
+
+        }
+    </style>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js"></script>
+</head>
+
+<body>
+
+    <div id="statsDashboardOverlay" class="modal-overlay" style="display: none;">
+        <div id="user-statistics-container" class="card shadow dashboard-main-card">
+            <div class="dash-header-flex">
+                <h5 class="dash-card-title">Your Dashboard</h5>
+                <button onclick="closeStats()" class="btn-close-stats"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card pink-accent">
+                    <div class="stat-card-header"><i class="fas fa-megaphone stat-icon"></i><h6 class="stat-label">Total Reports</h6></div>
+                    <span id="total-reports-count" class="stat-value">0</span>
+                    <span class="stat-sub">Hazards you submitted</span>
+                </div>
+                <div class="stat-card cyan-accent">
+                    <div class="stat-card-header"><i class="fas fa-hand-holding-heart stat-icon"></i><h6 class="stat-label">Vouches Received</h6></div>
+                    <span id="vouches-received-count" class="stat-value">0</span>
+                    <span class="stat-sub">Community trust in you</span>
+                </div>
+                <div class="stat-card orange-accent">
+                    <div class="stat-card-header"><i class="fas fa-check-double stat-icon"></i><h6 class="stat-label">Vouches Given</h6></div>
+                    <span id="vouches-given-count" class="stat-value">0</span>
+                    <span class="stat-sub">Reports you validated</span>
+                </div>
+                <div class="stat-card purple-accent">
+                    <div class="stat-card-header"><i class="fas fa-tools stat-icon"></i><h6 class="stat-label">Reports Resolved</h6></div>
+                    <span id="reports-resolved-count" class="stat-value">0</span>
+                    <span class="stat-sub">Fixes you influenced</span>
+                </div>
+            </div>
+            <div class="dash-footer-action">
+                <a onClick="closeStats()" class="btn-home-accent"><i class="fas fa-home"></i> Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="report-detaile-container" class="card shadow">
+        <button class="close-report-btn" onclick="closeReportCard()"><i class="bi bi-x-lg">X</i></button>
+
+        <div id="carousel-container-wrapper" style="position: relative;">
+            <button class="carousel-nav prev" onclick="moveCarousel(-1)"><i class="bi bi-chevron-left"><h2><</h2></i></button>
+            <button class="carousel-nav next" onclick="moveCarousel(1)"><i class="bi bi-chevron-right"><h2>></h2></i></button>
+            <div id="carousel-container"><div id="detail-carousel-track"></div></div>
+        </div>
+
+        <div id="details-of-report-container" style="padding: 15px 15px 5px 15px;">
+            <h5 id="report-title" style="font-weight: 700; margin-bottom: 2px; font-size: 20px;">Report Title</h5>
+            <p id="report-description" style="font-size: 13px; color: #70757a; margin-bottom: 8px; font-style: italic;">Report Description</p>
+            <div class="severity-row" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding: 4px 0;">
+                <span id="report-severity-score" style="font-weight: 700; font-size: 13px; color: #333;">Severity: </span>
+                <div id="icon-bar" style="display: flex; align-items: center; gap: 2px;"></div>
+                <div style="flex-basis: 100%; height: 0;"></div>
+                <span id="report-vouch-count" style="font-size: 12px; color: #888; background: #f0f0f0; padding: 2px 8px; border-radius: 10px;">Vouch: (0)</span>
+            </div>
+        </div>
+
+        <div class="tabs-container">
+            <div class="tabs" style="display: flex; justify-content: space-around; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
+                <div class="tab active" id="tab-overview" onclick="switchReportTab('overview')" style="cursor: pointer; font-size: 20px;" title="Overview">🏠</div>
+                <div class="tab" id="tab-vouches" onclick="switchReportTab('vouches')" style="cursor: pointer; font-size: 20px;" title="Vouches">💬</div>
+                <div class="tab" id="tab-directions" onclick="openDirections()" style="cursor: pointer; font-size: 20px;" title="Directions">📍</div>
+                <div class="tab" id="tab-camera" onclick="openCameraUpdate()" style="cursor: pointer; font-size: 20px;" title="Update Progress">📷</div>
+            </div>
+        </div>
+
+        <div id="report-dynamic-content" style="padding: 15px; max-height: 300px; overflow-y: auto;">
+            <div id="overview-content" class="fade-in">
+                <div class="info-item">
+                    <div class="reporter-info">
+                        <img src="/static/assets/profile-icon.png" alt="Reporter" class="report-icon">
+                        <h2 id="reporter-name" class="reporter-name">Loading name...</h2>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <img src="/static/assets/location-icon.png" alt="Location" class="report-icon">
+                    <div class="info-content"><span id="float-location" class="info-value">Loading...</span></div>
+                </div>
+                <div class="info-row">
+                    <img src="/static/assets/barangay-icon.png" alt="Barangay" class="report-icon">
+                    <div class="info-content"><span class="info-label">Barangay</span><span id="float-barangay" class="info-value">Loading...</span></div>
+                </div>
+                <div class="info-row">
+                    <img src="/static/assets/location-icon.png" alt="Landmark" class="report-icon">
+                    <div class="info-content"><span class="info-label">Landmark</span><span id="float-landmark" class="info-value">Loading...</span></div>
+                </div>
+                <div id="float-id" style="font-size: 10px; color: #ccc; font-family: monospace; margin-top: 10px;"></div>
+            </div>
+            <div id="vouches-content" class="fade-in" style="display: none;">
+                <div id="vouches-list"><div class="vouches-container"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dedicated-camera-panel" class="card shadow camera-panel-popup" style="display: none;">
+        <div class="camera-panel-header">
+            <h6 style="margin: 0; color: #8c42a2; font-weight: 700;">Updating Report</h6>
+            <button class="btn btn-sm text-black" onclick="closeCameraPanel()" style="font-size: 24px; background: none; border: none;">×</button>
+        </div>
+
+        <div id="for-capture-report-detail-container" style="padding: 0 5px 15px 5px; border-bottom: 1px solid #333; margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 12px; color: #8c42a2; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px;">Updating Report:</div>
+                <span id="cam-current-status-badge" style="font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: bold;">--</span>
+            </div>
+            <h5 id="cam-report-title" style="margin: 5px 0 0 0; font-size: 16px; color: #fff; font-weight: 600;">--</h5>
+            <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                <span style="font-size: 12px; color: #434343;">By: <b id="cam-reporter-name" style="color: #000000;">--</b></span>
+                <span id="cam-report-id" style="font-size: 11px; color: #777;">--</span>
+            </div>
+        </div>
+
+        <div class="cam-preview-container">
+            <video id="cam-feed-internal" autoplay playsinline></video>
+            <div class="dot-indicator">
+                <div class="dot active" id="step-dot-0"></div>
+                <div class="dot" id="step-dot-1"></div>
+                <div class="dot" id="step-dot-2"></div>
+            </div>
+        </div>
+
+        <div class="slots-row">
+            <div class="slot" id="capture-slot-0"><button class="remove-btn" onclick="clearCaptureSlot(0)">×</button></div>
+            <div class="slot" id="capture-slot-1"><button class="remove-btn" onclick="clearCaptureSlot(1)">×</button></div>
+            <div class="slot" id="capture-slot-2"><button class="remove-btn" onclick="clearCaptureSlot(2)">×</button></div>
+        </div>
+
+        <button id="camera-action-btn" class="btn-capture" onclick="handleCameraAction()">Capture Image 1</button>
+    </div>
+
+    <div id="location-verify-modal" class="verifying-overlay" style="display: none;">
+        <div class="spinner-border spinner-purple" role="status"></div>
+        <h5 id="verify-status-title" style="margin-top: 15px; font-weight: 700;">Verifying Location</h5>
+        <p id="verify-status-msg" style="font-size: 14px; color: #bbb;">Checking if you are within 50m of the hazard...</p>
+        <button id="close-verify-btn" onclick="hideVerifyModal()" class="btn btn-sm btn-outline-light" style="display:none; margin-top:15px;">Close</button>
+    </div>
+
+    <div id="map-container"><div id="map"></div></div>
+
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <span></span><span></span><span></span>
+    </button>
+
+    <main class="d-flex flex-nowrap sidebar-shell" id="sidebar">
+        <div class="d-flex flex-column flex-shrink-0 bg-body-tertiary" style="width: 4.5rem;">
+            <a href="#" id="sidebarBrandClose" class="d-block p-3 link-body-emphasis text-decoration-none">
+                <img src="{{ url_for('static', filename='assets/cctv.png') }}" style="width: 50px; height: 50px;" />
+            </a>
+            <ul class="nav nav-pills nav-flush flex-column mb-auto text-center">
+                <li class="nav-item"><a href="javascript:void(0)" class="nav-link py-3 border-bottom rounded-0" onclick="showDashboard()" title="View Dashboard"><svg class="bi" width="24" height="24"><use xlink:href="#table"></use></svg></a></li>
+                <li><a href="#" id="notificationsNavBtn" class="nav-link py-3 border-bottom rounded-0"><svg class="bi" width="24" height="24"><use xlink:href="#bell"></use></svg></a></li>
+                <li><a href="#" id="profileNavBtn" class="nav-link py-3 border-bottom rounded-0"><svg class="bi" width="24" height="24"><use xlink:href="#people-circle"></use></svg></a></li>
+            </ul>
+        </div>
+    </main>
+
+    <div class="top-filters">
+        <button class="filter-chip" data-filter="my-reports">My Reports</button>
+        <button class="filter-chip" data-filter="my-vouches">My Vouches</button>
+        <button class="filter-chip" data-filter="pending">Pending</button>
+        <button class="filter-chip" data-filter="ongoing">Ongoing Work</button>
+        <button class="filter-chip" data-filter="resolved">Resolved</button>
+        <button class="filter-chip" data-filter="all">All</button>
+    </div>
+
+    <div id="profileModal" class="profile-modal">
+        <button id="profileModalClose" class="profile-close">×</button>
+        <div class="profile-modal-content">
+            <div class="profile-email-header">user@example.com</div>
+            <div class="profile-pic-container">
+                <div class="profile-pic-wrapper"><img src="/static/assets/profile-icon.png" id="modalProfilePic"></div>
+            </div>
+            <div id="profile-view-section">
+                <h2 class="profile-greeting">Hi!</h2>
+                <button class="edit-profile-modal" onclick="toggleProfileEdit(true)">Edit Profile</button>
+            </div>
+            <div id="profile-edit-section" style="display: none;">
+                <div class="name-edit-grid">
+                    <div class="input-box"><label>First Name</label><input type="text" id="input-fname"></div>
+                    <div class="input-box"><label>Last Name</label><input type="text" id="input-lname"></div>
+                </div>
+                <div class="edit-button-group">
+                    <button class="btn-save-names" onclick="saveProfileNames()">Save Changes</button>
+                    <button class="btn-cancel-names" onclick="toggleProfileEdit(false)">Cancel</button>
+                </div>
+            </div>
+            <div id="profileModalBody" class="profile-info-display"></div>
+            <div class="profile-modal-footer"><a href="/logout" class="btn-signout">Sign out</a></div>
+        </div>
+    </div>
+
+    <div class="notification-modal" id="notification-container">
+        <button id="notificationModalClose" class="notification-close">×</button>
+        <h3>NOTIFICATIONS</h3><hr><div id="actual-notifications-container"></div>
+    </div>
+
+    <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+        <symbol id="table" viewBox="0 0 16 16"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3a1 1 0 0 0 1-1v-2zm-5 3v-3H6v3h4zm-5 0v-3H1v2a1 1 0 0 0 1 1h3zm-4-4h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z"/></symbol>
+        <symbol id="people-circle" viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/></symbol>
+        <symbol id="bell" viewBox="0 0 16 16"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2z"/><path d="M8 1.918a5 5 0 0 0-5 5v2.086l-.797 1.594A1 1 0 0 0 3.098 12h9.804a1 1 0 0 0 .895-1.402L13 9.004V6.918a5 5 0 0 0-5-5z"/></symbol>
+    </svg>
+
+    <canvas id="internal-snap-canvas" style="display:none;"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let cachedProfile = {{ profile_info | tojson if profile_info else '{}' }};
+        let currentReportCoords = null; 
+        let captureImages = [null, null, null];
+        const sidebar = document.getElementById('sidebar');
+        const profileModal = document.getElementById('profileModal');
+
+        function renderProfile(profile) {
+
+            const fullName = [profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(' ');
+
+            document.querySelector('.profile-email-header').textContent = ` ${profile.email || 'User'}`;
+
+            document.querySelector('.profile-greeting').textContent = `Hi, ${profile.first_name || 'User'}!`;
+
+            document.getElementById('profileModalBody').innerHTML = `
+
+                <div class="info-item"><span class="info-label">Name</span><span class="info-value">${fullName || 'N/A'}</span></div>
+
+                <div class="info-item"><span class="info-label">Role</span><span class="info-value">${profile.role || 'N/A'}</span></div>
+
+                <div class="info-item"><span class="info-label">Status</span><span class="info-value">${profile.status || 'N/A'}</span></div>
+
+            `;
+
+        }
+
+        const map = L.map('map', { zoomControl: false }).setView([14.5591, 121.0258], 13);
+        L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty' }).addTo(map);
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                const userCoords = [pos.coords.latitude, pos.coords.longitude];
+                map.setView(userCoords, 15);
+                L.marker(userCoords).addTo(map);
+            });
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        async function openCameraUpdate() {
+            closeReportCard();
+
+            const modal = document.getElementById('location-verify-modal');
+            const title = document.getElementById('verify-status-title');
+            const msg = document.getElementById('verify-status-msg');
+            const closeBtn = document.getElementById('close-verify-btn');
+
+            modal.style.display = 'flex';
+            closeBtn.style.display = 'none';
+
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                if (!currentReportCoords) {
+                    title.innerText = "Error";
+                    msg.innerText = "Target coordinates not found. Please re-select report.";
+                    closeBtn.style.display = 'block';
+                    return;
+                }
+
+                const dist = calculateDistance(pos.coords.latitude, pos.coords.longitude, currentReportCoords.lat, currentReportCoords.lng);
+
+                if (dist <= 50) {
+                    title.innerText = "Verified";
+                    msg.innerText = `You are ${Math.round(dist)}m away. Access granted.`;
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                        showCameraPanel();
+                    }, 1200);
+                } else {
+                    title.innerText = "Too Far Away";
+                    msg.innerText = `You are ${Math.round(dist)}m away. You must be within 50m.`;
+                    closeBtn.style.display = 'block';
+                }
+            }, (err) => {
+                title.innerText = "GPS Error";
+                msg.innerText = "Please enable location services.";
+                closeBtn.style.display = 'block';
+            }, { enableHighAccuracy: true });
+        }
+
+        function showCameraPanel() {
+        const title = document.getElementById('report-title').innerText;
+        const reporter = document.getElementById('reporter-name').innerText;
+        const badge = document.getElementById('cam-current-status-badge');
+        const report_id = document.getElementById('cam-report-id').innerText;
+
+        document.getElementById('cam-report-title').innerText = title;
+        document.getElementById('cam-reporter-name').innerText = currentReporterName;
+        document.getElementById('cam-report-id').innerText = current_report_id;
+        badge.innerText = currentActiveStatus;
+
+        const statusCheck = currentActiveStatus.toUpperCase();
+
+        if (statusCheck === "ONGOING") {
+            badge.style.background = "#ffcc00";
+            badge.style.color = "#000";
+            window.targetStatus = "Resolved"; 
+        } else {
+            badge.style.background = "#ff4d4d";
+            badge.style.color = "#fff";
+            window.targetStatus = "Ongoing";
+        }
+
+        document.getElementById('dedicated-camera-panel').style.display = 'block';
+        updateCameraUI(); 
+        startCameraFlow();
+    }
+
+        function closeCameraPanel() {
+            document.getElementById('dedicated-camera-panel').style.display = 'none';
+            stopCamera();
+            captureImages = [null, null, null];
+            for(let i=0; i<3; i++) clearCaptureSlot(i);
+        }
+
+        async function startCameraFlow() {
+            const video = document.getElementById('cam-feed-internal');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                window.cameraStream = stream;
+                video.srcObject = stream;
+            } catch (err) { alert("Could not access camera."); }
+        }
+
+        function stopCamera() {
+            if (window.cameraStream) {
+                window.cameraStream.getTracks().forEach(t => t.stop());
+                window.cameraStream = null;
+            }
+        }
+
+      function handleCameraAction() {
+    const nextIdx = captureImages.indexOf(null);
+    
+    if (nextIdx !== -1) {
+        const video = document.getElementById('cam-feed-internal');
+        const canvas = document.getElementById('internal-snap-canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        
+        const data = canvas.toDataURL('image/jpeg');
+        captureImages[nextIdx] = data;
+
+        const slot = document.getElementById(`capture-slot-${nextIdx}`);
+        slot.classList.add('filled');
+        const img = document.createElement('img');
+        img.src = data;
+        slot.appendChild(img);
+        updateCameraUI();
+    } else {
+        const submitBtn = document.getElementById('camera-action-btn');
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Processing...";
+
+        fetch('/update_report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                report_id: current_report_id,
+                images: captureImages,
+                status: window.targetStatus 
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === "success") {
+                alert(`Report successfully marked as ${window.targetStatus}`);
+                closeCameraPanel();
+                location.reload(); 
+            }
+        });
+    }
+}
+        function clearCaptureSlot(idx) {
+            captureImages[idx] = null;
+            const slot = document.getElementById(`capture-slot-${idx}`);
+            slot.classList.remove('filled');
+            const img = slot.querySelector('img');
+            if (img) img.remove();
+            updateCameraUI();
+        }
+
+        function updateCameraUI() {
+            const next = captureImages.indexOf(null);
+            for (let i = 0; i < 3; i++) {
+                const dot = document.getElementById(`step-dot-${i}`);
+                dot.className = 'dot' + (captureImages[i] ? ' done' : '');
+            }
+            
+            const actionBtn = document.getElementById('camera-action-btn');
+            
+            if (next !== -1) {
+                document.getElementById(`step-dot-${next}`).classList.add('active');
+                actionBtn.innerText = `Capture Image ${next + 1}`;
+            } else {
+                // Dynamic button text based on target status
+                actionBtn.innerText = (window.targetStatus === "Resolved") 
+                    ? "Submit to RESOLVE Hazard" 
+                    : "Submit as ONGOING";
+            }
+        }
+
+        function hideVerifyModal() { document.getElementById('location-verify-modal').style.display = 'none'; }
+
+        // --- SIDEBAR & MODAL LOGIC ---
+        document.getElementById('sidebarToggle').onclick = () => sidebar.classList.toggle('active');
+        document.getElementById('sidebarBrandClose').onclick = (e) => { e.preventDefault(); sidebar.classList.remove('active'); };
+        document.getElementById('profileNavBtn').onclick = (e) => {
+
+            e.preventDefault();
+
+            profileModal.classList.toggle('show');
+
+            if(cachedProfile) renderProfile(cachedProfile);
+
+        };
+        document.getElementById('profileModalClose').onclick = () => profileModal.classList.remove('show');
+        document.getElementById('notificationsNavBtn').onclick = (e) => { e.preventDefault(); document.getElementById('notification-container').classList.toggle('show'); };
+        document.getElementById('notificationModalClose').onclick = () => document.getElementById('notification-container').classList.remove('show');
+
+        function switchReportTab(tabName) {
+            const tabs = ['overview', 'vouches'];
+            tabs.forEach(t => {
+                const content = document.getElementById(`${t}-content`);
+                const tabBtn = document.getElementById(`tab-${t}`);
+                if (content) content.style.display = (t === tabName) ? 'block' : 'none';
+                if (tabBtn) tabBtn.classList.toggle('active', t === tabName);
+            });
+        }
+
+        function closeReportCard() {
+            document.getElementById('report-detaile-container').classList.remove('show');
+        }
+    </script>
+
+    <script src="{{ url_for('static', filename='js/field_officer_map_reports.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

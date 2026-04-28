@@ -1,0 +1,72 @@
+{% extends "bases/base.html" %}
+
+{% block title %}RoadWatch | Hybrid Map{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css" rel="stylesheet" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet/leaflet-maplibre-gl.js"></script>
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        #map-container {
+            padding: 20px;
+            position: relative;
+        }
+        @media (max-width: 768px) {
+            #map { height: 400px; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div id="map-container" style="margin-top: 100px;">
+    <div id="map"></div>
+</div>
+    <script src="{{ url_for('static', filename='js/map_reports.js') }}"></script>
+
+<script>
+    const fallbackCenter = [14.559107, 121.025879];
+    const fixedHazardPoint = [14.552490, 121.036172];
+    const fixedHazardPoint2 = [14.536742, 121.043015];
+    
+    let userMarker = null;
+    let userCoords = null;
+
+    // 1. INITIALIZE MAP
+    const map = L.map('map').setView(fallbackCenter, 13);
+
+    // 2. DEFINE BASE LAYERS
+    
+    // Standard View (MapLibre GL / OpenFreeMap)
+    const standardLayer = L.maplibreGL({
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+    });
+
+    const satelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles © Esri'
+    });
+    const labelTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+        pane: 'markerPane' 
+    });
+    const satelliteHybrid = L.layerGroup([satelliteTiles, labelTiles]);
+
+    standardLayer.addTo(map);
+
+    // 3. LAYER CONTROL
+    const baseMaps = {
+        "Standard (Vector)": standardLayer,
+        "Satellite (Imagery)": satelliteHybrid
+    };
+    L.control.layers(baseMaps, null, { collapsed: false }).addTo(map);
+   
+
+   
+</script>
+{% endblock %}

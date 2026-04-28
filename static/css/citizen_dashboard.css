@@ -1,0 +1,1267 @@
+html,
+		body {
+			margin: 0;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+		}
+
+		#map-container {
+			position: fixed;
+			inset: 0;
+		}
+
+		#map {
+			width: 100%;
+			height: 100%;
+		}
+
+		.sidebar-shell {
+			position: fixed;
+			top: 0;
+			left: 0;
+			height: 100vh;
+			z-index: 1200;
+			transition: transform 0.3s ease;
+		}
+
+		.sidebar-toggle {
+			display: none;
+			position: fixed;
+			top: 16px;
+			left: 16px;
+			z-index: 1210;
+			background: #ffffff;
+			border: none;
+			border-radius: 6px;
+			padding: 8px 12px;
+			cursor: pointer;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+		}
+
+		.sidebar-toggle span {
+			display: block;
+			width: 24px;
+			height: 2px;
+			background: #000;
+			margin: 5px 0;
+			transition: 0.3s;
+		}
+
+		.sidebar-shell .bi {
+			vertical-align: -0.125em;
+			fill: currentColor;
+		}
+
+		.sidebar-brand-logo {
+			width: 40px;
+			height: 40px;
+			object-fit: contain;
+			display: block;
+			margin: 0 auto;
+		}
+
+		.sidebar-shell .nav-link {
+			color: #000000 !important;
+		}
+
+		.sidebar-shell .nav-link:hover,
+		.sidebar-shell .nav-link:focus {
+			color: #000000 !important;
+		}
+
+		.sidebar-shell .nav-pills .nav-link.active,
+		.sidebar-shell .nav-pills .show > .nav-link {
+			color: #000000 !important;
+			background-color: rgba(0, 0, 0, 0.1) !important;
+		}
+
+		.top-filters {
+			position: fixed;
+			top: 14px;
+			left: 400px;
+			right: 72px;
+			z-index: 1150;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			overflow-x: auto;
+			white-space: nowrap;
+			padding: 8px 12px;
+			border-radius: 999px;
+			-webkit-overflow-scrolling: touch;
+		}
+
+		.top-filters::-webkit-scrollbar {
+			height: 0;
+		}
+
+		.filter-chip {
+			border: 1px solid #d7d7d7;
+			background: #ffffff;
+			color: #202124;
+			border-radius: 999px;
+			padding: 9px 14px;
+			font-size: 0.88rem;
+			font-weight: 600;
+			cursor: pointer;
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+			transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+		}
+
+		.filter-chip:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+		}
+
+		.filter-chip.active {
+			background: #f1f3f4;
+			border-color: #c6c6c6;
+		}
+
+		.profile-chip {
+			position: fixed;
+			top: 16px;
+			right: 16px;
+			z-index: 1150;
+		}
+
+		.profile-avatar {
+			width: 44px;
+			height: 44px;
+			border-radius: 50%;
+			border: 2px solid #ffffff;
+			background: linear-gradient(135deg, #924293, #f18701);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: #c30e0e;
+			font-weight: 700;
+			font-size: 0.95rem;
+		}
+		.profile-modal {
+    display: none;
+    position: fixed;
+    /* Positions it near the profile button in the sidebar */
+    left: 80px;
+	top:100px; 
+    z-index: 2000;
+    width: 320px;
+    background: #e9eef6; 
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    text-align: center;
+    border: none;
+}
+
+
+		.profile-modal.show {
+    display: block;
+    animation: fadeInModal 0.2s ease-out;
+}
+
+/* Container to center the avatar */
+.profile-pic-container {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 20px auto; /* Centers it and gives vertical spacing */
+}
+
+/* The circular wrapper */
+.profile-pic-wrapper {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.profile-pic-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Ensures the photo isn't stretched */
+}
+
+/* Small floating camera button */
+.btn-edit-pic {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: #333;
+    color: white;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: background 0.2s;
+}
+
+.btn-edit-pic:hover {
+    background: #555;
+}
+
+/* Space out the greeting after the photo */
+.profile-greeting {
+    margin-top: 10px;
+    font-weight: 700;
+}
+@keyframes fadeInModal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+		.profile-modal-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 8px;
+		}
+
+		.profile-modal-title {
+			font-size: 1rem;
+			font-weight: 700;
+			margin: 0;
+		}
+
+		.profile-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #444746;
+    cursor: pointer;
+    line-height: 1;
+}
+
+		.profile-grid {
+			display: grid;
+			grid-template-columns: 110px 1fr;
+			gap: 6px 10px;
+			font-size: 0.9rem;
+		}
+
+		.profile-label {
+			color: #5f6368;
+			font-weight: 600;
+		}
+
+		.profile-value {
+			color: #202124;
+			font-weight: 500;
+			word-break: break-word;
+		}
+
+		.profile-modal-actions {
+			display: flex;
+			justify-content: flex-end;
+			margin-top: 12px;
+		}
+		.profile-email-header {
+    font-size: 13px;
+    color: #444746;
+    margin-bottom: 16px;
+}
+
+		@media (max-width: 768px) {
+
+
+            
+			.sidebar-shell {
+				transform: translateX(-100%);
+			}
+
+			.sidebar-shell.active {
+				transform: translateX(0);
+			}
+
+			.sidebar-toggle {
+				display: block;
+			}
+
+			.sidebar-toggle.hidden {
+				display: none;
+			}
+
+			.top-filters {
+				left: 12px;
+				right: 66px;
+				top: 10px;
+				padding: 6px 10px;
+				transition: opacity 0.3s ease;
+			}
+
+			.top-filters.hidden {
+				opacity: 0;
+				pointer-events: none;
+			}
+
+			.filter-chip {
+				padding: 8px 12px;
+				font-size: 0.8rem;
+			}
+
+			.profile-chip {
+				z-index: 1000;
+			}
+
+			.profile-modal {
+				left: 10px;
+				bottom: 10px;
+				width: calc(100vw - 20px);
+			}
+			#report-icon-container {
+    position: fixed;
+    bottom: 100px;   /* Distance from the bottom edge */
+    right: 8px;    /* Distance from the right edge */
+    z-index: 1000;  /* Ensures it stays above the Leaflet map and other elements */
+    cursor: pointer;
+    transition: transform 0.2s ease; /* Smooth hover effect */
+	height: 65px;
+	width: 65px;
+	background: #ffffff;  
+	border-radius: 40px;   
+	display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    /* Optional: Add a subtle shadow so the white button doesn't 
+       blend into the map background */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);   /* Pure white background */
+	
+
+	
+}
+#report-icon-img{
+	height:90%;
+	width: 90%;
+	border-radius: 30px;    
+
+}
+
+/* Optional: Slight hover effect for better UX */
+#report-icon-container:hover {
+    transform: scale(1.1);
+}
+
+.sidebar-brand-logo {
+    display: block; /* Removes any unwanted bottom whitespace */
+    filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.3)); /* Makes it pop against the map */
+}
+		}
+
+		@media (max-width: 480px) {
+			.top-filters {
+				display: none;
+			}
+		}
+		.profile-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #c6c6c6;
+}
+
+.photo-edit-icon {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: white;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    font-size: 12px;
+}
+
+.profile-greeting {
+    font-size: 20px;
+    color: #1f1f1f;
+    margin-bottom: 16px;
+    font-weight: 500;
+}
+
+.edit-profile-modal {
+    background: white;
+    border: 1px solid #747775;
+    color: #0b57d0;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: background 0.2s;
+}
+
+.edit-profile-modal:hover {
+    background: #f1f3f4;
+}
+
+/* Data Display Area */
+.profile-info-display {
+    background: #f8fafd;
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #e1e3e1;
+}
+
+.info-item:last-child { border-bottom: none; }
+
+.info-label { color: #5f6368; font-size: 13px; font-weight: 600; }
+.info-value { color: #202124; font-size: 13px; font-weight: 500; }
+
+.btn-signout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: #1f1f1f;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.btn-signout:hover {
+    background: #f1f1f1;
+    color: #d32f2f;
+}
+
+
+.bottom-sheet {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%) translateY(calc(100% - 60px)); /* Shows exactly 60px (the handle area) */
+    bottom: 0;
+    width: 100%;
+    max-width: 500px; /* Keeps it from being too wide on desktop */
+    height: 90vh;
+    background: white;
+    z-index: 2000;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    box-shadow: 0 -5px 20px rgba(0,0,0,0.15);
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* When the "expanded" class is added via JS */
+.bottom-sheet.expanded {
+    transform: translateX(-50%) translateY(0);
+}
+
+.sheet-handle {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: grab;
+}
+
+.handle-bar {
+    width: 40px;
+    height: 5px;
+    background: #ccc;
+    border-radius: 10px;
+}
+
+.sheet-content {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+
+.sheet-body {
+    flex: 1;
+    overflow-y: auto;
+}
+
+
+
+
+.type-badge {
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #ffe6e6;
+    color: #ff4d4d;
+    text-transform: uppercase;
+}
+.swipe-container {
+    margin: 20px 0;
+    width: 100%;
+}
+
+.viewer-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    gap: 15px;
+    padding: 0 40px; /* Peek at neighboring cards */
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Hide Scrollbar */
+.viewer-track::-webkit-scrollbar { display: none; }
+
+.box {
+    flex: 0 0 85%; 
+    aspect-ratio: 16 / 9;
+    background: #151515;
+    border-radius: 15px;
+    scroll-snap-align: center;
+    position: relative;
+    border: 1px solid #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.box.done { border: 2px solid #8c42a2; }
+
+.box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.angle-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.6);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffb1ff;
+    z-index: 2;
+}
+
+/* Placeholder Icon */
+.placeholder .circle {
+    width: 40px;
+    height: 40px;
+    border: 2px dashed #444;
+    border-radius: 50%;
+}
+
+/* Pagination Dots */
+.dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+.dot {
+    width: 6px;
+    height: 6px;
+    background: #333;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+.dot.active {
+    background: #8c42a2;
+    width: 18px;
+    border-radius: 10px;
+}
+/* --- SUBMIT & CANCEL BUTTON STYLES --- */
+.submit-report-btn {
+    background: linear-gradient(135deg, #8c42a2 0%, #6a2e7d 100%);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(140, 66, 162, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.submit-report-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #a64ec2 0%, #8c42a2 100%);
+    box-shadow: 0 6px 20px rgba(140, 66, 162, 0.5);
+    transform: translateY(-1px);
+}
+
+.submit-report-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+/* Disabled State: Darker and desaturated */
+.submit-report-btn:disabled {
+    background: #2a2a2a;
+    color: #555;
+    box-shadow: none;
+    cursor: not-allowed;
+    border: 1px solid #333;
+}
+
+/* Cancel Button: Subtle link style */
+#cancel-report {
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+    border: none;
+    background: transparent;
+}
+
+#cancel-report:hover {
+    color: #ffb1ff !important; /* Glow purple on hover */
+    text-shadow: 0 0 8px rgba(255, 177, 255, 0.4);
+}
+
+/* Optional: Add a "pulse" animation for when the button is ready */
+@keyframes readyPulse {
+    0% { box-shadow: 0 0 0 0 rgba(140, 66, 162, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(140, 66, 162, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(140, 66, 162, 0); }
+}
+
+.submit-report-btn:not(:disabled) {
+    animation: readyPulse 2s infinite;
+}
+
+#bottom-sheet{
+    overflow: auto;
+}
+
+/* Makes the marker icons semi-transparent */
+.leaflet-marker-icon {
+    opacity: 1.6; /* Adjust between 0.0 and 1.0 */
+    transition: opacity 0.3s ease;
+}
+
+/* Optional: Make it pop back to solid when you hover over it */
+.leaflet-marker-icon:hover {
+    opacity: 1.0;
+}
+
+/* Hide the shadow if you want a "floating" look */
+.leaflet-marker-shadow {
+    display: none;
+}
+
+
+.close-report-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3010;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+
+
+
+
+@media (min-width: 900px) {
+    .bottom-sheet {
+        display: none; /* Totally gone by default */
+        left: 20px;
+        bottom: 20px;
+        width: 350px;
+        height: auto; /* Let it fit the content on desktop */
+        max-height: 500px;
+        transform: none; /* No need to slide up if it's a popup */
+    }
+
+    
+    .bottom-sheet.expanded {
+        display: flex; /* Appears only when triggered */
+        flex-direction: column;
+    }
+    
+
+}   
+
+#notification-container{
+    background-color: #0b57d0;
+    display: none;
+    position: fixed;
+    /* Positions it near the profile button in the sidebar */
+    left: 80px;
+	top:100px; 
+    z-index: 2000;
+    width: 650px;
+    background: #e9eef6; 
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    text-align: center;
+    border: none;
+    min-height: 200px;
+    max-height: 400px;
+    overflow: auto;
+}
+
+#notification-container.show {
+    display: block; /* Shown when toggled */
+}
+.individual-notifications {
+    display: flex;
+    align-items: center; 
+    background-color: #cccccc; 
+    padding: 12px 15px; /* Slightly more padding for a better look */
+    border-radius: 8px;
+    margin-bottom: 10px;
+    gap: 15px;
+    width: 600px;      /* Added 'px' - unit is required */
+    box-sizing: border-box; /* Ensures padding doesn't break the width */
+}
+
+.notif-avatar {
+    width: 55px;  /* Match image scale */
+    height: 55px;
+    flex-shrink: 0; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notif-avatar img {
+    width: 100%; /* Let the icon fill the blue box */
+    height: 100%;
+    object-fit: contain;
+}
+
+.notif-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px; /* Spacing between badge and text */
+    overflow: hidden;
+    width: 100%;
+}
+
+.badge-hazard {
+    background-color: #1a7a2a; /* Green pill */
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 12px;
+    border-radius: 20px;
+    width: fit-content; /* Only as wide as the text 'Hazard' */
+    text-transform: capitalize;
+}
+
+.notif-text {
+    margin: 0;
+    font-size: 13.5px;
+    color: #000;
+    font-weight: 500;
+    white-space: nowrap; 
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.2px; /* Closer to the font style in image */
+}
+
+
+.notif-avatar img {
+    width: 80%;
+    height: 80%;
+}
+
+/* Bold style for unread notifications */
+.individual-notifications.unread-bold .notif-text {
+    font-weight: 800; /* Extra bold */
+    color: #000;      /* Darker text */
+}
+
+.individual-notifications.unread-bold {
+    background-color: #f0f7ff; /* Slight blue tint to indicate "new" */
+    border-left: 4px solid #a435cc; /* Visual accent */
+}
+
+/* Modal Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px); /* Modern blur effect */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000; /* Ensure it stays above everything */
+}
+
+/* Modal Card */
+.notif-modal-card {
+    background: white;
+    width: 90%;
+    max-width: 450px;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    overflow: hidden;
+    border: 1px solid #eee;
+}
+
+.notif-modal-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+}
+
+.header-left h3 {
+    margin: 5px 0 0 0;
+    font-size: 1.2rem;
+    color: #333;
+}
+
+.notif-modal-body {
+    padding: 25px 20px;
+    min-height: 100px;
+}
+
+#full-notif-message {
+    color: #555;
+    line-height: 1.6;
+    font-size: 1rem;
+    margin: 0;
+}
+
+.notif-modal-footer {
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #eee;
+}
+
+.notif-timestamp {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+/* Close Buttons */
+.modal-close-icon {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #aaa;
+}
+
+.btn-modal-close {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* Animation */
+.animated-pop-in {
+    animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.notification-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #444746;
+    cursor: pointer;
+    line-height: 1;
+}
+
+
+@keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+
+
+@media (max-width: 800px) {
+    .profile-modal {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+    }
+    #notification-container{
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+}
+    .individual-notifications {
+        width: 100% !important; 
+        margin-bottom: 8px;      
+        left: auto;              
+        right: auto;
+        bottom: auto;
+        position: relative;    
+        box-sizing: border-box;  
+    }
+
+    /* Ensure images don't overflow */
+    .notif-avatar img {
+        width: 40px;
+        height: 40px;
+    }
+
+
+
+
+}
+
+/* Layout for the Name Inputs */
+.name-edit-grid {
+    display: grid;
+    grid-template-columns: 1fr; /* Two columns */
+    gap: 10px;
+    padding: 10px 20px;
+    text-align: left;
+}
+
+.input-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.input-box label {
+    font-size: 0.7rem;
+    color: #888;
+    margin-bottom: 2px;
+    font-weight: 600;
+}
+
+.input-box input {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+
+/* Action Buttons */
+.edit-button-group {
+    padding: 10px 20px;
+    display: flex;
+    gap: 8px;
+}
+
+.btn-save-names {
+    flex: 2;
+    background: #333;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-cancel-names {
+    flex: 1;
+    background: #f0f0f0;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Responsive adjustment */
+@media (max-width: 400px) {
+    .name-edit-grid { grid-template-columns: 1fr; }
+}
+.btn-refresh-single {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;               /* Space between icon and text */
+    width: 100%;             /* Fills the modal width */
+    padding: 12px 15px;
+    background-color: #333;  /* Dark gray/Black to match your theme */
+    color: #ffffff;
+    border: none;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;     /* Forces one line */
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-refresh-single:hover {
+    background-color: #000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn-refresh-single i {
+    font-size: 1rem;
+}
+
+/* The Blurred Overlay from your reference */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px); /* Modern blur effect */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+/* The Dashboard Card within the overlay */
+.dashboard-main-card {
+    background: white;
+    width: 90%;
+    max-width: 700px; /* Wider for the stats grid */
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    animation: fadeInScale 0.3s ease-out;
+}
+
+/* Animation for a smooth entry */
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Header & Close Button */
+.dash-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.btn-close-stats {
+    background: #f1f5f9;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.btn-close-stats:hover {
+    background: #e2e8f0;
+    color: #000;
+}
+
+.dash-footer-action {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+}
+
+/* (Include your previous .stats-grid and .stat-card styles here) *//* Container adjustments */
+.dashboard-main-card {
+    margin: 15px;
+    padding: 25px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.dash-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.dash-card-title {
+    font-weight: 700;
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+/* The Grid System */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+/* Card Styling */
+.stat-card {
+    border-radius: 10px;
+    padding: 15px;
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.stat-icon {
+    font-size: 1.2rem;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    display: block;
+    line-height: 1.2;
+}
+
+.stat-sub {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+/* Colors and Accents */
+.pink-accent { background-color: #ffb1ff20; }
+.pink-accent .stat-icon { color: #ec4899; }
+
+.cyan-accent { background-color: #00ffcc20; }
+.cyan-accent .stat-icon { color: #06b6d4; }
+
+.purple-accent { background-color: #8c42a220; }
+.purple-accent .stat-icon { color: #8b5cf6; }
+
+/* Home Button */
+.btn-home-accent {
+    text-decoration: none;
+    background: #334155;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-home-accent:hover {
+    background: #1e293b;
+}/* The Blurred Overlay from your reference */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px); /* Modern blur effect */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+/* The Dashboard Card within the overlay */
+.dashboard-main-card {
+    background: white;
+    width: 90%;
+    max-width: 700px; /* Wider for the stats grid */
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    animation: fadeInScale 0.3s ease-out;
+}
+
+/* Animation for a smooth entry */
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Header & Close Button */
+.dash-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.btn-close-stats {
+    background: #f1f5f9;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.btn-close-stats:hover {
+    background: #e2e8f0;
+    color: #000;
+}
+
+.dash-footer-action {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+}
+

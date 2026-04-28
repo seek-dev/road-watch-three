@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RoadWatch - Hazard Audit</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <style>
+        body { background: #0a0a0a; color: #fff; padding: 20px; font-family: sans-serif; }
+        .kiosk-card { background: #1a1a1a; border: 1px solid #8c42a2; border-radius: 20px; padding: 30px; max-width: 500px; margin: auto; }
+        #preview { width: 100%; border-radius: 10px; display: none; margin-bottom: 15px; border: 1px solid #8c42a2; }
+        .input-dark { background: #2a2a2a; border: 1px solid #444; color: #fff; border-radius: 8px; width: 100%; padding: 10px; margin-bottom: 10px; }
+        .btn-purple { background: #8c42a2; color: white; border-radius: 20px; font-weight: bold; width: 100%; border: none; padding: 10px; cursor: pointer; }
+        .btn-purple:disabled { background: #444; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="kiosk-card">
+    <h3 class="text-center" style="color: #ffb1ff;">ROADWATCH AI</h3>
+    <hr border-color="#333">
+    
+    <img id="preview" src="">
+    <input type="file" id="hazardImg" accept="image/*" class="mb-3">
+    
+    <button id="btnAudit" class="btn btn-purple" disabled>Perform Safety Audit</button>
+    
+    <div id="results" class="mt-4" style="display:none;">
+        <label class="small text-muted">TITLE</label>
+        <input type="text" id="aiTitle" class="input-dark" readonly>
+        <label class="small text-muted">SEVERITY SCORE</label>
+        <input type="text" id="aiSev" class="input-dark" readonly>
+    </div>
+</div>
+
+<script type="importmap">
+  { "imports": { "@google/generative-ai": "https://esm.run/@google/generative-ai" } }
+</script>
+
+<script type="module">
+    import { GoogleGenerativeAI } from "@google/generative-ai";
+
+    const API_KEY = "AIzaSyB_w-K6CFoJmXEH8ma3mt97YjBUZJD83QU"; 
+    const genAI = new GoogleGenerativeAI(API_KEY);
+
+    // FIX: Using the currently active Gemini 3 Flash model
+    const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
+
+    const input = document.getElementById('hazardImg');
+    const preview = document.getElementById('preview');
+    const btn = document.getElementById('btnAudit');
+
+    input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (f) => {
+            preview.src = f.target.result;
+            preview.style.display = 'block';
+            btn.disabled = false;
+            btn.innerText = "Perform Safety Audit";
+        };
+        reader.readAsDataURL(file);
+    };
+
+    btn.onclick = async () => {
+        btn.innerText = "Analyzing Road...";
+        btn.disabled = true;
+
+        try {
+            if (!preview.src || !preview.src.includes(',')) {
+                throw new Error("No valid image data found. Please re-upload.");
+            }
+
+            const base64Data = preview.src.split(',')[1];
+            const imagePart = {
+                inlineData: { data: base64Data, mimeType: "image/jpeg" }
+            };
+
+            const prompt = "Act as a Road Safety Auditor. Analyze this hazard. Return ONLY: TITLE: [3 words] | SEVERITY: [Score/10]";
+
+            const result = await model.generateContent([prompt, imagePart]);
+            const response = await result.response;
+            const text = response.text();
+
+            if (text.includes('|')) {
+                const [title, sev] = text.split('|');
+                document.getElementById('aiTitle').value = title.replace('TITLE:', '').trim();
+                document.getElementById('aiSev').value = sev.replace('SEVERITY:', '').trim();
+                document.getElementById('results').style.display = 'block';
+                btn.innerText = "Audit Complete";
+            } else {
+                throw new Error("AI response was malformed. Please try again.");
+            }
+
+        } catch (err) {
+            console.error("Audit Error Details:", err);
+            alert("Error: " + err.message + "\n\nTip: Ensure you are using 'gemini-3-flash-preview' and running this on a local server.");
+            btn.innerText = "Retry Audit";
+            btn.disabled = false;
+        }
+    };
+</script>
+</body>
+</html>

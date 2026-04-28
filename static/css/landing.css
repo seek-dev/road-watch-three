@@ -1,0 +1,153 @@
+
+
+.feature-container{
+    height: 700px;
+    
+}
+.hero-section{
+    margin-top: -50px;
+    align-content: center;
+    height: 1100px;
+}
+#main-feature-container {
+
+    align-content: center;
+    display: grid;
+    gap:20px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+
+}
+
+
+#home-title {
+    display: column;            /* Forces children (text + span) into a row */
+    align-items: baseline;    /* Aligns the bottom of the letters */
+    justify-content: center;  /* Centers the whole line on the screen */
+    flex-wrap: nowrap;        /* ABSOLUTELY forbids wrapping to a second line */
+    
+    font-size: 80px;          /* The BIG size for "Road Watch" */
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+
+.feature-card {
+    background: #ffffff;      /* Pure white background */
+    border-radius: 20px;     /* Smooth rounded corners */
+    padding: 40px 30px;      /* Generous internal space */
+    text-align: center;
+    border: none;            /* Remove default borders */
+    
+    /* Soft Elevation Shadow */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); 
+    
+    /* Smooth movement when hovering */
+    transition: all 0.3s ease-in-out;
+    height: 500px; 
+    margin: auto;   
+    width: 350px;        /* Keeps all cards the same height */
+}
+#classic-subtitle{
+    font-size: 25px;
+    max-width: 550px;
+}
+
+.landing-btn{
+    border-radius: 50px;
+}
+.landing-btn-container {
+    display: flex;            /* Turns on flexbox */
+    justify-content: center;   /* Centers the buttons horizontally */
+    align-items: center;       /* Centers them vertically if needed */
+    gap: 50px;                /* Forces exactly 90px between the buttons */
+    margin-top: 40px; 
+    margin-bottom: 100px;        /* Adds space below your paragraph */
+}
+#one-gateway {
+    color: #ffffff; /* A vibrant Hot Pink works best for glows */
+    font-weight: 600;
+    
+    /* The Magic: Layered Shadows */
+    text-shadow: 
+        0 0 2px  #ff69b4,  /* Inner soft glow */
+        0 0 3px #ff69b4,  /* Middle glow */
+        0 0 5px #ff69b4,  /* Outer "bloom" */
+        0 0 10px #ff1493;  /* Deep furthest glow */
+}
+#text-container {
+    max-width: 700px; /* Limits how wide the text can stretch on large screens */
+    margin: 0 auto;   /* Centers the container horizontally */
+    padding: 0 20px; 
+    align-items: center; 
+    justify-items: center;/* Adds some horizontal padding for smaller screens */
+}
+
+@media (max-width: 768px) {
+    /* 1. The Title: 10px is too small, let's go with 2rem (approx 32px) */
+    #home-title {
+        font-size: 2rem !important; 
+        line-height: 1.2;
+        padding: 0 15px; /* Keeps text away from screen edges */
+    }
+    
+
+    /* 2. The Span: Let's make the light text a bit smaller than the bold part */
+    #home-title span {
+        display: inline; /* Puts the slogan on a new line for better mobile fit */
+        font-size: 1.2rem;
+        margin-top: 10px;
+
+    }
+
+    /* 3. The Section Spacing */
+    .hero-section {
+        margin-top: -100px; /* Keep it flush to the header */
+        padding: 60px 0; /* Add internal space instead of margin */
+        min-height: 50vh;
+        align-content: center;
+        justify-content: center;
+    }
+
+    /* 4. The Feature Cards: Stack them with gap */
+    .feature-container .row {
+        display: flex;
+        flex-direction: column; /* Stack cards vertically on phones */
+        align-items: center;
+    }
+
+    .feature-card {
+        max-width: 250px;
+        height: 350px;
+        width: 100%;
+    }
+    #classic-subtitle{
+        align-self: center;
+        justify-self: center;
+        font-size: 15px;
+        max-width: 200px;
+    }
+    
+    
+    .landing-btn-container {
+    display: flex;            /* Turns on flexbox */
+    justify-content: center;   /* Centers the buttons horizontally */
+    align-items: center;       /* Centers them vertically if needed */
+    gap: 10px;                /* Forces exactly 90px between the buttons */      /* Adds space below your paragraph */
+}
+.landing-btn {
+    height: 50px;
+    
+    /* THE MISSING PIECE */
+    display: inline-flex; 
+    
+    /* Vertical Centering */
+    align-items: center; 
+    
+    /* Horizontal Centering */
+    justify-content: center; 
+    
+    /* Optional: Ensure text doesn't wrap strangely */
+    text-align: center;
+    line-height: normal; 
+}
+}

@@ -1,0 +1,13 @@
+.custom-road-marker {
+    background: transparent !important;
+    border: none !important;
+}
+
+.custom-marker-container {
+    transition: transform 0.2s ease-in-out;
+}
+
+.custom-marker-container:hover {
+    transform: scale(1.2);
+    z-index: 1000;
+}

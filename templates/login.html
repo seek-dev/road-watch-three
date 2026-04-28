@@ -1,0 +1,50 @@
+{% extends "bases/base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}"/>
+{% endblock %}
+{% block body %}
+<div id="index-body">
+    <div class="form-container">
+        <h2>Login</h2>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert alert-warning" role="alert">
+                    {{ messages[-1] }}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST">
+            <div class="form-group">
+                <input type="email" id="email" name="email" class="form-control" placeholder="Email Address" value="{{ session.get('login_email', '') }}" required>
+            </div>
+            
+            <div class="form-group">
+                <input type="password" id="password" name="password" class="form-control" placeholder="Password" required>
+            </div>
+            <div class="text-right mb-4">
+                <a href="/forgot-password" style="color: #924293; font-size: 0.85rem; font-weight: 600;">Forgot Password?</a>
+            </div>
+            <button type="submit" class="btn btn-login shadow-sm">Login</button>
+        </form>
+<div class="d-flex align-items-center my-4">
+    <hr class="flex-grow-1">
+    <span class="mx-2 text-muted small">OR</span>
+    <hr class="flex-grow-1">
+</div>
+
+<a href="{{ url_for('login_google') }}" class="btn btn-outline-dark btn-block d-flex align-items-center justify-content-center py-2" style="border-radius: 10px; font-weight: 500;">
+    <img src="{{ url_for('static', filename='assets/google-icon.png') }}" alt="Google" style="width: 18px; margin-right: 10px;">
+    Sign in with Google
+</a>
+        <div class="mt-4">
+            <p class="text-muted small">New to RoadWatch? <a href="/register" style="color: #924293; font-weight: bold;">Create Account</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
